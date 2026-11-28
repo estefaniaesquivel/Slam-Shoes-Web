@@ -7,11 +7,19 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.slamshoes.exception.ConflictoEliminacionException;
+import com.slamshoes.exception.PedidoVacioException;
 import com.slamshoes.exception.RecursoNoEncontradoException;
 import com.slamshoes.exception.StorageException;
 import com.slamshoes.exception.StorageNoConfiguradoException;
+import com.slamshoes.exception.StockInsuficienteException;
+import com.slamshoes.exception.TransicionEstadoInvalidaException;
 import com.slamshoes.exception.ValidacionException;
 
+/*REFACTOR: Replace Error Code with Exception
+RAZON: Antes PedidoController y AdminPedidoController traducían los estados CONFLICTO y PARAMETROS_INVALIDOS del Broker a HTTP. Ahora las excepciones tipadas de los servicios se convierten aquí a HTTP 409/400 con el formato {"error": mensaje}.
+*/
+// REFACTOR: Extract Class
+// RAZON: Antes cada controlador Admin* repetia los metodos privados error(String) y sinLlave() y armaba a mano los ResponseEntity 400/404/409/500/502. Ahora se centralizan en este @RestControllerAdvice.
 /**
  * Manejador global de excepciones REST que traduce errores de dominio a respuestas JSON uniformes.
  */
@@ -26,6 +34,17 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(ValidacionException.class)
     public ResponseEntity<Map<String, String>> manejarValidacion(ValidacionException ex) {
+        return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
+    }
+
+    /**
+     * Responde HTTP 400 cuando se intenta crear un pedido sin productos.
+     *
+     * @param ex excepción de pedido vacío
+     * @return respuesta con código 400 y cuerpo {@code {"error": mensaje}}
+     */
+    @ExceptionHandler(PedidoVacioException.class)
+    public ResponseEntity<Map<String, String>> manejarPedidoVacio(PedidoVacioException ex) {
         return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
     }
 
@@ -48,6 +67,28 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(ConflictoEliminacionException.class)
     public ResponseEntity<Map<String, String>> manejarConflicto(ConflictoEliminacionException ex) {
+        return ResponseEntity.status(409).body(Map.of("error", ex.getMessage()));
+    }
+
+    /**
+     * Responde HTTP 409 cuando no hay existencias suficientes para completar un pedido.
+     *
+     * @param ex excepción de stock insuficiente
+     * @return respuesta con código 409 y cuerpo {@code {"error": mensaje}}
+     */
+    @ExceptionHandler(StockInsuficienteException.class)
+    public ResponseEntity<Map<String, String>> manejarStockInsuficiente(StockInsuficienteException ex) {
+        return ResponseEntity.status(409).body(Map.of("error", ex.getMessage()));
+    }
+
+    /**
+     * Responde HTTP 409 cuando no es válida la transición solicitada para un pedido.
+     *
+     * @param ex excepción de transición inválida
+     * @return respuesta con código 409 y cuerpo {@code {"error": mensaje}}
+     */
+    @ExceptionHandler(TransicionEstadoInvalidaException.class)
+    public ResponseEntity<Map<String, String>> manejarTransicionEstadoInvalida(TransicionEstadoInvalidaException ex) {
         return ResponseEntity.status(409).body(Map.of("error", ex.getMessage()));
     }
 

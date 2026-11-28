@@ -5,7 +5,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.slamshoes.broker.Respuesta;
 import com.slamshoes.dto.ItemPedidoDTO;
 import com.slamshoes.dto.PedidoRequestDTO;
+import com.slamshoes.exception.PedidoVacioException;
 import com.slamshoes.service.BrokerGateway;
 
 /**
@@ -31,12 +31,22 @@ import com.slamshoes.service.BrokerGateway;
 @CrossOrigin(origins = "*")
 public class PedidoController {
 
-    @Autowired
-    private BrokerGateway gateway;
+    /*REFACTOR: Remove Setting Method
+    RAZON: La dependencia se inyecta por constructor y queda inmutable, lo que permite crear el controlador con un gateway simulado en pruebas sin iniciar Spring.
+    */
+    private final BrokerGateway gateway;
+
+    public PedidoController(BrokerGateway gateway) {
+        this.gateway = gateway;
+    }
 
     // Confirmar compra -> pedidos.crearPedido
     @PostMapping
     public ResponseEntity<?> crearPedido(@RequestBody PedidoRequestDTO req) {
+        if (req != null && (req.items() == null || req.items().isEmpty())) {
+            throw new PedidoVacioException("El pedido no tiene productos");
+        }
+
         Map<String, Object> params = new LinkedHashMap<>();
         if (req != null) {
             params.put("idUsuario", req.idUsuario());
@@ -54,7 +64,7 @@ public class PedidoController {
             params.put("items", items);
         }
 
-        Respuesta respuesta = gateway.enviar("pedidos", "crearPedido", params);
+        Respuesta respuesta = gateway.crearPedido(params);
         if (!respuesta.isExitosa()) {
             return RespuestaHttp.error(respuesta);
         }

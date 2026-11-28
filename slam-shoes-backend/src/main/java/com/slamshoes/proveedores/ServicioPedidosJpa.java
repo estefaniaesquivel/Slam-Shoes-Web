@@ -18,10 +18,13 @@ import com.slamshoes.broker.EstadoRespuesta;
 import com.slamshoes.broker.ProveedorServicio;
 import com.slamshoes.broker.Respuesta;
 import com.slamshoes.broker.Solicitud;
+import com.slamshoes.exception.PedidoVacioException;
+import com.slamshoes.exception.StockInsuficienteException;
 import com.slamshoes.model.Pedido;
 import com.slamshoes.model.PedidoDetalle;
 import com.slamshoes.model.Producto;
 import com.slamshoes.model.ProductoTalla;
+import com.slamshoes.model.enums.EstadoPedido;
 import static com.slamshoes.providers.ProveedorUtil.convertirALong;
 import static com.slamshoes.providers.ProveedorUtil.mapa;
 import static com.slamshoes.providers.ProveedorUtil.obtenerLong;
@@ -103,9 +106,9 @@ public class ServicioPedidosJpa implements ProveedorServicio {
                 case "contarPedidos":
                     return Respuesta.exito(id, contarPedidos());
                 case "concretarPedido":
-                    return cambiarEstado(id, solicitud.getParametros(), PENDIENTE, CONCRETADO);
+                    return cambiarEstado(id, solicitud.getParametros(), EstadoPedido.CONCRETADO);
                 case "reabrirPedido":
-                    return cambiarEstado(id, solicitud.getParametros(), CONCRETADO, PENDIENTE);
+                    return cambiarEstado(id, solicitud.getParametros(), EstadoPedido.PENDIENTE);
                 case "cancelarPedido":
                     return cancelarPedido(id, solicitud.getParametros());
                 default:
@@ -152,7 +155,7 @@ public class ServicioPedidosJpa implements ProveedorServicio {
             }
             int stock = variante.getStock() == null ? 0 : variante.getStock();
             if (stock < linea.getValue()) {
-                return Respuesta.error(id, EstadoRespuesta.CONFLICTO,
+                throw new StockInsuficienteException(
                         "Sin stock suficiente de \"" + producto.getNombre() + "\" talla " + variante.getTalla()
                                 + " (disponibles: " + stock + ")");
             }
@@ -171,7 +174,6 @@ public class ServicioPedidosJpa implements ProveedorServicio {
         pedido.setIdUsuario(idUsuario);
         pedido.setFecha(LocalDateTime.now());
         pedido.setTotal(Math.round(total * 100.0) / 100.0);
-        pedido.setEstado("PENDIENTE");
         pedido.setDireccionEnvio(direccion);
         pedido.setMetodoPago(metodoPago);
         pedido = pedidoRepository.save(pedido);
@@ -201,11 +203,11 @@ public class ServicioPedidosJpa implements ProveedorServicio {
                 "lineas", variantes.size(), "unidades", totalUnidades, "direccionEnvio", direccion));
     }
 
-    /** Valida "items" y agrupa por talla. Lanza IllegalArgumentException si algo no es valido. */
+    /** Valida "items" y agrupa por talla. Lanza excepciones de argumentos específicos si algo no es válido. */
     private Map<Long, Integer> leerItems(Map<String, Object> parametros) {
         Object crudo = parametros.get("items");
         if (!(crudo instanceof List<?> items) || items.isEmpty()) {
-            throw new IllegalArgumentException("El pedido no tiene productos");
+            throw new PedidoVacioException("El pedido no tiene productos");
         }
         Map<Long, Integer> cantidades = new LinkedHashMap<>();
         for (Object item : items) {
@@ -288,35 +290,42 @@ public class ServicioPedidosJpa implements ProveedorServicio {
         String estado = leerEstado(parametros);
         // En proceso: los mas antiguos primero (se atienden en orden); concretados: los mas recientes primero
         Sort orden = Sort.by(CONCRETADO.equals(estado) ? Sort.Direction.DESC : Sort.Direction.ASC, "fecha");
-        List<Map<String, Object>> pedidos = armarPedidos(pedidoRepository.findByEstado(estado, orden), true);
+        List<Pedido> pedidosFiltrados = pedidoRepository.findAll(orden).stream()
+                .filter(p -> p.getEstado() != null && p.getEstado().name().equals(estado))
+                .toList();
+        List<Map<String, Object>> pedidos = armarPedidos(pedidosFiltrados, true);
         return mapa("atendidoPor", NOMBRE_CLASE, "estado", estado, "totalPedidos", pedidos.size(), "pedidos", pedidos);
     }
 
     private Map<String, Object> contarPedidos() {
-        return mapa("atendidoPor", NOMBRE_CLASE, "enProceso", pedidoRepository.countByEstado(PENDIENTE),
-                "concretados", pedidoRepository.countByEstado(CONCRETADO));
+        List<Pedido> pedidos = pedidoRepository.findAll();
+        long enProceso = pedidos.stream()
+                .filter(p -> p.getEstado() == EstadoPedido.PENDIENTE)
+                .count();
+        long concretados = pedidos.stream()
+                .filter(p -> p.getEstado() == EstadoPedido.CONCRETADO)
+                .count();
+        return mapa("atendidoPor", NOMBRE_CLASE, "enProceso", enProceso,
+                "concretados", concretados);
     }
 
     /** Cambia el estado de un pedido solo si esta en el estado esperado (si no, CONFLICTO). */
-    private Respuesta cambiarEstado(String id, Map<String, Object> parametros, String esperado, String nuevo) {
+    private Respuesta cambiarEstado(String id, Map<String, Object> parametros, EstadoPedido nuevoEstado) {
         Pedido pedido = buscarPedido(parametros);
-        if (!esperado.equals(pedido.getEstado())) {
-            return Respuesta.error(id, EstadoRespuesta.CONFLICTO, "El pedido #" + pedido.getIdPedido()
-                    + " no está " + (PENDIENTE.equals(esperado) ? "en proceso" : "concretado")
-                    + " (estado actual: " + pedido.getEstado() + ")");
+        if (nuevoEstado == EstadoPedido.CONCRETADO) {
+            pedido.concretar();
+        } else {
+            pedido.reabrir();
         }
-        pedido.setEstado(nuevo);
         pedidoRepository.save(pedido);
-        return Respuesta.exito(id, mapa("atendidoPor", NOMBRE_CLASE, "idPedido", pedido.getIdPedido(), "estado", nuevo));
+        return Respuesta.exito(id, mapa("atendidoPor", NOMBRE_CLASE, "idPedido", pedido.getIdPedido(),
+                "estado", nuevoEstado.name()));
     }
 
     /** "No concretado": borra un pedido en proceso y devuelve a la base de datos el stock que habia descontado. */
     private Respuesta cancelarPedido(String id, Map<String, Object> parametros) {
         Pedido pedido = buscarPedido(parametros);
-        if (!PENDIENTE.equals(pedido.getEstado())) {
-            return Respuesta.error(id, EstadoRespuesta.CONFLICTO, "Solo se pueden eliminar pedidos en proceso. El pedido #"
-                    + pedido.getIdPedido() + " está " + pedido.getEstado());
-        }
+        pedido.marcarNoConcretado();
         List<PedidoDetalle> detalles = pedidoDetalleRepository.findByIdPedido(pedido.getIdPedido());
         int unidades = 0;
         for (PedidoDetalle d : detalles) {
