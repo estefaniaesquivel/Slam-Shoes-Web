@@ -3,8 +3,6 @@ package com.slamshoes.dto;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.slamshoes.dto.PedidoClienteDTO.LineaPedidoDTO;
-
 // REFACTOR: Replace Record with Data Class (tipado fuerte en lugar de Map)
 // RAZON: Antes el panel del administrador recibía Map<String, Object> armados a mano con claves de texto
 // ("nombreCliente", "lineas"...) dentro de ServicioPedidosJpa; un error de ortografía en una clave pasaba
@@ -22,7 +20,7 @@ import com.slamshoes.dto.PedidoClienteDTO.LineaPedidoDTO;
  * @param metodoPago     método de pago (puede ser nulo)
  * @param lineas         productos del pedido
  */
-record PedidoAdminDTO(
+public record PedidoAdminDTO(
         Long idPedido,
         Long idUsuario,
         String nombreCliente,

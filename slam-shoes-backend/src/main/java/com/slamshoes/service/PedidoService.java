@@ -1,6 +1,5 @@
 package com.slamshoes.service;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -35,6 +34,12 @@ import com.slamshoes.repository.ProductoRepository;
 import com.slamshoes.repository.ProductoTallaRepository;
 import com.slamshoes.repository.UsuarioRepository;
 
+// REFACTOR: Extract Class
+// RAZON: Antes la lógica transaccional de pedidos (validar usuario y stock, calcular con ofertas, guardar, descontar
+// existencias, vaciar el carrito, listar, cambiar estados) vivía en ServicioPedidosJpa, un proveedor del Broker de
+// 350 líneas, y los controladores solo la alcanzaban mandando solicitudes por HTTP al propio Broker. Ahora es un
+// @Service normal que los controladores llaman directo; ServicioPedidosJpa quedó como adaptador delgado hacia él.
+
 /*REFACTOR: Remove Setting Method
 RAZON: Antes ServicioPedidosJpa tenía 8 campos @Autowired privados que solo Spring podía llenar. Ahora son campos final asignados en el constructor: se pueden crear con new en una prueba y nunca quedan a medias.*/
 /**
@@ -49,7 +54,7 @@ RAZON: Antes ServicioPedidosJpa tenía 8 campos @Autowired privados que solo Spr
  */
 @Service
 @Transactional
-public class PedidoService {
+public class PedidoService implements IPedidoService {
 
     private static final int CANTIDAD_MAXIMA = 1000;
 
@@ -88,39 +93,19 @@ public class PedidoService {
      * @param req datos del pedido (usuario, dirección, método de pago e items)
      * @return el pedido guardado
      */
+    @Override
     public Pedido crearPedido(PedidoRequestDTO req) {
-        if (req == null) {
-            throw new ValidacionException("Solicitud de pedido vacía");
-        }
+        validarSolicitud(req);
         Long idUsuario = req.idUsuario();
-        if (idUsuario == null || !usuarioRepository.existsById(idUsuario)) {
-            throw new ValidacionException("Usuario no válido");
-        }
-        if (req.direccionEnvio() == null || req.direccionEnvio().isBlank()) {
-            throw new ValidacionException("Falta la dirección de envío");
-        }
         String direccion = req.direccionEnvio().trim();
         String metodoPago = req.metodoPago() == null || req.metodoPago().isBlank() ? null : req.metodoPago().trim();
         List<ItemPedidoDTO> items = req.items();
-        if (items == null || items.isEmpty()) {
-            throw new PedidoVacioException("El pedido no tiene productos");
-        }
 
         // 1) Validar todo y reservar el stock
         validarYReservarStock(items);
 
         // 2) Guardar pedido y detalle
-        Pedido pedido = new Pedido();
-        pedido.setIdUsuario(idUsuario);
-        pedido.setFecha(LocalDateTime.now());
-        pedido.setDireccionEnvio(direccion);
-        pedido.setMetodoPago(metodoPago);
-        pedido.setTotal(0.0);
-        pedido = pedidoRepository.save(pedido);
-
-        double total = construirDetallesYTotal(pedido, items);
-        pedido.setTotal(Math.round(total * 100.0) / 100.0);
-        pedido = pedidoRepository.save(pedido);
+        Pedido pedido = registrarPedido(idUsuario, direccion, metodoPago, items);
 
         // 3) Vaciar el carrito guardado en la BD
         vaciarCarrito(idUsuario);
@@ -129,15 +114,13 @@ public class PedidoService {
 
     /** Historial de pedidos de un usuario, los más recientes primero. */
     @Transactional(readOnly = true)
+    @Override
     public List<PedidoClienteDTO> pedidosDeUsuario(Long idUsuario) {
         List<Pedido> pedidos = pedidoRepository.findByIdUsuario(idUsuario, Sort.by(Sort.Direction.DESC, "fecha"));
         Map<Long, List<LineaPedidoDTO>> lineas = armarLineas(pedidos);
         return pedidos.stream()
                 .map(p -> new PedidoClienteDTO(p.getIdPedido(), p.getFecha(), p.getTotal(), p.getEstado(),
-                p.getDireccionEnvio(), p.getMetodoPago(), lineas.get(p.getIdPedido()).stream()
-                    .map(l -> new PedidoClienteDTO.LineaPedidoDTO(l.idProducto(), l.nombre(),
-                        l.imagenUrl(), l.talla(), l.color(), l.cantidad(), l.precioUnitario()))
-                    .toList()))
+                p.getDireccionEnvio(), p.getMetodoPago(), lineas.get(p.getIdPedido())))
                 .toList();
     }
 
@@ -148,6 +131,7 @@ public class PedidoService {
      * (se atienden en orden); concretados: los más recientes primero.
      */
     @Transactional(readOnly = true)
+    @Override
     public List<PedidoFilaDTO> listarAdmin(EstadoPedido estado) {
         if (estado == null) {
             throw new ValidacionException("El parametro 'estado' debe ser PENDIENTE o CONCRETADO");
@@ -166,15 +150,13 @@ public class PedidoService {
                 .map(p -> new PedidoFilaDTO(p.getIdPedido(), p.getFecha(), p.getTotal(), p.getEstado(),
                         p.getDireccionEnvio(), p.getMetodoPago(), p.getIdUsuario(),
                         nombres.getOrDefault(p.getIdUsuario(), "Cliente #" + p.getIdUsuario()),
-                    lineas.get(p.getIdPedido()).stream()
-                        .map(l -> new PedidoClienteDTO.LineaPedidoDTO(l.idProducto(), l.nombre(),
-                            l.imagenUrl(), l.talla(), l.color(), l.cantidad(), l.precioUnitario()))
-                        .toList()))
+                    lineas.get(p.getIdPedido())))
                 .toList();
     }
 
     /** Cuántos pedidos hay por estado (todos los estados aparecen, aunque sea con 0). */
     @Transactional(readOnly = true)
+    @Override
     public Map<EstadoPedido, Long> conteo() {
         Map<EstadoPedido, Long> conteo = new EnumMap<>(EstadoPedido.class);
         for (EstadoPedido estado : EstadoPedido.values()) {
@@ -189,6 +171,7 @@ public class PedidoService {
     }
 
     /** PENDIENTE -> CONCRETADO. El stock descontado se queda descontado. */
+    @Override
     public void concretar(Long idPedido) {
         Pedido pedido = buscarPedido(idPedido);
         pedido.concretar();
@@ -196,6 +179,7 @@ public class PedidoService {
     }
 
     /** CONCRETADO -> PENDIENTE (corrige un error de dedo). */
+    @Override
     public void reabrir(Long idPedido) {
         Pedido pedido = buscarPedido(idPedido);
         pedido.reabrir();
@@ -203,6 +187,7 @@ public class PedidoService {
     }
 
     /** "No concretado": borra un pedido en proceso y devuelve a la base de datos el stock descontado. */
+    @Override
     public void noConcretado(Long idPedido) {
         Pedido pedido = buscarPedido(idPedido);
         pedido.marcarNoConcretado();
@@ -222,13 +207,51 @@ public class PedidoService {
 
     // ------------------------------------------------------------------ privados
 
+    // REFACTOR: Replace Nested Conditional with Guard Clauses
+    // RAZON: Antes (en ServicioPedidosJpa.crearPedido) las comprobaciones de usuario, dirección y carrito vacío se
+    // mezclaban con el flujo normal y cada una devolvía una Respuesta de error. Ahora cada una es una cláusula de
+    // guarda que lanza su excepción (ValidacionException / PedidoVacioException) y el flujo normal queda sin anidar.
+    // RESPONSABLE: Integrante 4 - Estefanía
+    private void validarSolicitud(PedidoRequestDTO req) {
+        if (req == null) {
+            throw new ValidacionException("Solicitud de pedido vacía");
+        }
+        if (req.idUsuario() == null || !usuarioRepository.existsById(req.idUsuario())) {
+            throw new ValidacionException("Usuario no válido");
+        }
+        if (req.direccionEnvio() == null || req.direccionEnvio().isBlank()) {
+            throw new ValidacionException("Falta la dirección de envío");
+        }
+        if (req.items() == null || req.items().isEmpty()) {
+            throw new PedidoVacioException("El pedido no tiene productos");
+        }
+    }
+
+    // REFACTOR: Extract Method
+    // RAZON: Antes crearPedido (en ServicioPedidosJpa, ~100 líneas) mezclaba validación, cálculo, guardado, descuento
+    // de stock y limpieza del carrito con variables temporales reutilizadas. Ahora crearPedido es una secuencia de pasos
+    // con nombre: validarSolicitud, validarYReservarStock, registrarPedido y vaciarCarrito.
+    // RESPONSABLE: Integrante 4 - Estefanía
+    /** Guarda el pedido en estado PENDIENTE, sus detalles y el total con la oferta vigente aplicada. */
+    private Pedido registrarPedido(Long idUsuario, String direccion, String metodoPago, List<ItemPedidoDTO> items) {
+        Pedido pedido = pedidoRepository.save(Pedido.crearPendiente(idUsuario, 0.0, direccion, metodoPago));
+        double total = construirDetallesYTotal(pedido, items);
+        pedido.setTotal(Math.round(total * 100.0) / 100.0);
+        return pedidoRepository.save(pedido);
+    }
+
+    // REFACTOR: Replace Method with Method Object (versión ligera: objeto de datos para el paso intermedio)
+    // RAZON: Antes validarYReservarStock mantenía dos listas paralelas (variantes y unidades) que había que mantener
+    // sincronizadas por índice. Ahora cada línea validada es un solo objeto (talla + unidades).
+    // RESPONSABLE: Integrante 4 - Estefanía
+    private record LineaValidada(ProductoTalla variante, int unidades) {}
+
     /**
      * Valida TODAS las líneas (talla existente, producto activo, stock suficiente) y solo si todas
      * son válidas descuenta el stock. Así nunca se reserva a medias.
      */
     private void validarYReservarStock(List<ItemPedidoDTO> items) {
-        List<ProductoTalla> variantes = new ArrayList<>();
-        List<Integer> unidades = new ArrayList<>();
+        List<LineaValidada> lineas = new ArrayList<>();
 
         for (Map.Entry<Long, Integer> linea : agruparPorVariante(items).entrySet()) {
             ProductoTalla variante = productoTallaRepository.findById(linea.getKey())
@@ -244,14 +267,12 @@ public class PedidoService {
                         "Sin stock suficiente de \"" + producto.getNombre() + "\" talla " + variante.getTalla()
                                 + " (disponibles: " + stock + ")");
             }
-            variantes.add(variante);
-            unidades.add(linea.getValue());
+            lineas.add(new LineaValidada(variante, linea.getValue()));
         }
 
-        for (int i = 0; i < variantes.size(); i++) {
-            ProductoTalla variante = variantes.get(i);
-            variante.setStock(variante.getStock() - unidades.get(i));
-            productoTallaRepository.save(variante);
+        for (LineaValidada l : lineas) {
+            l.variante().setStock(l.variante().getStock() - l.unidades());
+            productoTallaRepository.save(l.variante());
         }
     }
 

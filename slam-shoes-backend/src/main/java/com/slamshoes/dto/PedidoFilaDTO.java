@@ -3,7 +3,6 @@ package com.slamshoes.dto;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.slamshoes.dto.PedidoClienteDTO.LineaPedidoDTO;
 import com.slamshoes.model.enums.EstadoPedido;
 
 // Una fila del panel del administrador = un pedido con el nombre del cliente y todas sus líneas.
