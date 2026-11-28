@@ -13,15 +13,4 @@ public record PedidoClienteDTO(
         EstadoPedido estado,
         String direccionEnvio,
         String metodoPago,
-        List<LineaPedidoDTO> lineas) {
-
-    // Una línea del pedido: el producto comprado con su talla, color, cantidad y precio unitario
-    public record LineaPedidoDTO(
-            Long idProducto,
-            String nombre,
-            String imagenUrl,
-            String talla,
-            String color,
-            Integer cantidad,
-            Double precioUnitario) {}
-}
+        List<LineaPedidoDTO> lineas) {}

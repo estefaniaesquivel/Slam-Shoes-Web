@@ -2,6 +2,9 @@ package com.slamshoes.model;
 
 import java.time.LocalDateTime;
 
+import com.slamshoes.exception.TransicionEstadoInvalidaException;
+import com.slamshoes.model.enums.EstadoPedido;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -11,12 +14,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-import com.slamshoes.exception.TransicionEstadoInvalidaException;
-import com.slamshoes.model.enums.EstadoPedido;
-
 /**
  * Pedido de un cliente (RF-16, RF-17, RF-27 a RF-30). Controla por sí mismo sus cambios de estado
- * ({@Link #concretar()}, {@Link #reabrir()}, {@Link #marcarNoConcretado()}).
+ * ({@link #concretar()}, {@link #reabrir()}, {@link #marcarNoConcretado()}).
  */
 @Entity
 @Table(name = "pedidos")
@@ -34,7 +34,7 @@ public class Pedido {
     private Double total;
     
     // REFACTOR: Replace Type Code with Class (enum)
-    // RAZÓN: Antes era un String libre ("PENDIENTE", "CONCRETADO") con valores mágicos repetidos en varias clases.
+    // RAZON: Antes era un String libre ("PENDIENTE", "CONCRETADO") con valores mágicos repetidos en varias clases.
     // Ahora es EstadoPedido; @Enumerated(STRING) guarda el mismo texto de siempre, así la base de datos no cambia.
     @Enumerated(EnumType.STRING)
     private EstadoPedido estado = EstadoPedido.PENDIENTE;
@@ -45,14 +45,14 @@ public class Pedido {
     @Column(name = "metodo_pago")
     private String metodoPago;
 
-    /** Constructor vacío requerido por JPA. Para crear pedidos nuevos usar {@Link #crearPendiente()}. */
+    /** Constructor vacío requerido por JPA. Para crear pedidos nuevos usar {@link #crearPendiente()}. */
     public Pedido() {}
 
     // REFACTOR: Replace Constructor with Factory Method
-    // RAZÓN: Antes quien creaba un Pedido tenía que acordarse de llamar setEstado("PENDIENTE") y setFecha(now),
+    // RAZON: Antes quien creaba un Pedido tenía que acordarse de llamar setEstado("PENDIENTE") y setFecha(now),
     // olvidaro dejaba un pedido sin estado. Ahora este método con nombre deja siempre el estado en PENDIENTE.
     /**
-     * Crea un pedido nuevo en estado ({@Link EstadoPedido#PENDIENTE}) con la fecha actual.
+     * Crea un pedido nuevo en estado ({@link EstadoPedido#PENDIENTE}) con la fecha actual.
      * 
      * @param idUsuario      cliente que compra
      * @param total          total ya calculado (con ofertas)
@@ -72,7 +72,7 @@ public class Pedido {
     }
 
     // REFACTOR: Move Method
-    // RAZÓN: Antes la regla "solo se concreta un pedido en proceso" estaba en ServicioPedidosJpa.cambiarEstado,
+    // RAZON: Antes la regla "solo se concreta un pedido en proceso" estaba en ServicioPedidosJpa.cambiarEstado,
     // comparando cadenas desde afuera. Ahora la conoce el propio Pedido, que es el dueño del dato.
     /**
      * Pasa el pedido PENDIENTE a CONCRETADO
