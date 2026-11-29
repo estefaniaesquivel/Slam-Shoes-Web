@@ -1,13 +1,9 @@
 package com.slamshoes.controller;
 
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,7 +16,6 @@ import com.slamshoes.dto.OfertaProductoDTO;
 import com.slamshoes.dto.OfertaResumenDTO;
 import com.slamshoes.model.Oferta;
 import com.slamshoes.model.Producto;
-import com.slamshoes.repository.ProductoRepository;
 import com.slamshoes.service.OfertaService;
 
 @RestController
@@ -28,23 +23,14 @@ import com.slamshoes.service.OfertaService;
 @CrossOrigin(origins = "*")
 public class OfertaController {
 
-    @Autowired
-    private OfertaService ofertaService;
+    // REFACTOR: Extract Class
+    // RAZON: Antes este controlador tenía además un ProductoRepository con aDTO() y productosPorId() para armar la
+    // respuesta. Ahora solo depende de OfertaService (esos métodos se movieron allí) y la dependencia se inyecta por
+    // constructor, así que el controlador queda limitado a manejar HTTP.
+    private final OfertaService ofertaService;
 
-    @Autowired
-    private ProductoRepository productoRepository;
-
-    private OfertaProductoDTO aDTO(Oferta o, Producto p) {
-        return new OfertaProductoDTO(
-                o.getIdOferta(), o.getNombre(), o.getPorcentajeDescuento(),
-                o.getFechaInicio(), o.getFechaFin(), ofertaService.esVigente(o),
-                ofertaService.precioFinal(p.getPrecio() == null ? 0 : p.getPrecio(), o), p);
-    }
-
-    // Lee varios productos en una sola consulta
-    private Map<Long, Producto> productosPorId(Collection<Long> ids) {
-        return productoRepository.findAllById(ids).stream()
-                .collect(Collectors.toMap(Producto::getIdProducto, Function.identity()));
+    public OfertaController(OfertaService ofertaService) {
+        this.ofertaService = ofertaService;
     }
 
     // Ofertas vigentes en bruto
@@ -59,11 +45,11 @@ public class OfertaController {
     public List<OfertaProductoDTO> productosEnOferta(@RequestParam(required = false) String nombre) {
         // ?nombre=BUEN FIN limita a las ofertas con ese nombre
         Map<Long, Oferta> ofertas = ofertaService.mejorVisiblePorProducto(nombre);
-        Map<Long, Producto> productos = productosPorId(ofertas.keySet());
+        Map<Long, Producto> productos = ofertaService.productosPorId(ofertas.keySet());
         return ofertas.values().stream()
                 .map(o -> {
                     Producto p = productos.get(o.getIdProducto());
-                    return (p == null || Boolean.FALSE.equals(p.getActivo())) ? null : aDTO(o, p);
+                    return (p == null || Boolean.FALSE.equals(p.getActivo())) ? null : ofertaService.aDTO(o, p);
                 })
                 .filter(dto -> dto != null)
                 .sorted(Comparator.comparing(OfertaProductoDTO::vigente).reversed()
@@ -75,7 +61,7 @@ public class OfertaController {
     @GetMapping("/resumen")
     public List<OfertaResumenDTO> resumen() {
         Map<Long, Oferta> ofertas = ofertaService.mejorVisiblePorProducto();
-        Map<Long, Producto> productos = productosPorId(ofertas.keySet());
+        Map<Long, Producto> productos = ofertaService.productosPorId(ofertas.keySet());
         return ofertas.values().stream()
                 .map(o -> {
                     Producto prod = productos.get(o.getIdProducto());
@@ -91,10 +77,8 @@ public class OfertaController {
     // Oferta (vigente o programada) de un producto (404 si no tiene)
     @GetMapping("/producto/{idProducto}")
     public ResponseEntity<OfertaProductoDTO> ofertaDeProducto(@PathVariable Long idProducto) {
-        Oferta oferta = ofertaService.mejorVisiblePorProducto().get(idProducto);
-        if (oferta == null) return ResponseEntity.notFound().build();
-        return productoRepository.findById(idProducto)
-                .map(p -> ResponseEntity.ok(aDTO(oferta, p)))
+        return ofertaService.ofertaDeProducto(idProducto)
+                .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
@@ -110,4 +94,3 @@ public class OfertaController {
                 .toList();
     }
 }
-
