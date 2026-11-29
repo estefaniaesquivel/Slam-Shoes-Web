@@ -2,8 +2,6 @@ package com.slamshoes.controller;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,49 +15,42 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.slamshoes.model.Favorito;
 import com.slamshoes.model.Producto;
-import com.slamshoes.repository.ProductoRepository;
-import com.slamshoes.repository.FavoritoRepository;
+import com.slamshoes.service.IFavoritoService;
 
 @RestController
 @RequestMapping("/api/favoritos")
 @CrossOrigin(origins = "*")
 public class FavoritoController {
 
-    @Autowired
-    private FavoritoRepository favoritoRepository;
+    // REFACTOR: Move Method
+    // RAZON: Antes este controlador tenía FavoritoRepository y ProductoRepository y decidía aquí cómo evitar duplicados y
+    // cómo armar la lista de productos favoritos. Ahora esa lógica está en FavoritoService y el controlador solo conoce
+    // IFavoritoService, inyectado por constructor; las rutas y el JSON de respuesta son los mismos
+    private final IFavoritoService favoritoService;
 
-    @Autowired
-    private ProductoRepository productoRepository;
+    public FavoritoController(IFavoritoService favoritoService) {
+        this.favoritoService = favoritoService;
+    }
 
     @GetMapping("/usuario/{idUsuario}")
     public List<Favorito> listarFavoritosPorUsuario(@PathVariable Long idUsuario) {
-        return favoritoRepository.findByIdUsuario(idUsuario);
+        return favoritoService.listarFavoritosPorUsuario(idUsuario);
     }
 
     // Productos favoritos del usuario (para restaurarlos al iniciar sesión)
     @GetMapping("/usuario/{idUsuario}/productos")
     public List<Producto> listarProductosFavoritos(@PathVariable Long idUsuario) {
-        return favoritoRepository.findByIdUsuario(idUsuario).stream()
-                .map(f -> productoRepository.findById(f.getIdProducto()).orElse(null))
-                .filter(p -> p != null)
-                .toList();
+        return favoritoService.listarProductosFavoritos(idUsuario);
     }
 
     @PostMapping
     public Favorito agregarFavorito(@RequestBody Favorito favorito) {
-        // Evita duplicados (hay una restricción única usuario-producto)
-        if (favoritoRepository.existsByIdUsuarioAndIdProducto(favorito.getIdUsuario(), favorito.getIdProducto())) {
-            return favoritoRepository.findByIdUsuario(favorito.getIdUsuario()).stream()
-                    .filter(f -> f.getIdProducto().equals(favorito.getIdProducto()))
-                    .findFirst().orElse(favorito);
-        }
-        return favoritoRepository.save(favorito);
+        return favoritoService.agregarFavorito(favorito);
     }
 
     @DeleteMapping
-    @Transactional
     public ResponseEntity<Void> eliminarFavorito(@RequestParam Long idUsuario, @RequestParam Long idProducto) {
-        favoritoRepository.deleteByIdUsuarioAndIdProducto(idUsuario, idProducto);
+        favoritoService.eliminarFavorito(idUsuario, idProducto);
         return ResponseEntity.noContent().build();
     }
 }
