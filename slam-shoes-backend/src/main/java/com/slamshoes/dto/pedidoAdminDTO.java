@@ -28,5 +28,5 @@ public record PedidoAdminDTO(
         Double total,
         String estado,
         String direccionEnvio,
-        String metodoPago,
+        String metodoPago,  
         List<LineaPedidoDTO> lineas) {}
