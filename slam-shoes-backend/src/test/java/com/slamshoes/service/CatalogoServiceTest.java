@@ -13,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.slamshoes.model.Banner;
 import com.slamshoes.model.Producto;
 import com.slamshoes.exception.RecursoNoEncontradoException;
 import com.slamshoes.repository.BannerRepository;
@@ -73,6 +74,38 @@ class CatalogoServiceTest {
         assertThatThrownBy(() -> service.obtenerColeccion(99L)).isInstanceOf(RecursoNoEncontradoException.class);
         assertThatThrownBy(() -> service.obtenerJugador(99L)).isInstanceOf(RecursoNoEncontradoException.class);
         assertThatThrownBy(() -> service.obtenerMarca(99L)).isInstanceOf(RecursoNoEncontradoException.class);
+    }
+
+    @Test
+    void filtraProductosActivosPorCategoriaMarcaColeccionYJugador() {
+        Producto activo = producto(1L, true);
+        Producto sinEstado = producto(2L, null);
+        Producto inactivo = producto(3L, false);
+        List<Producto> asociados = List.of(activo, sinEstado, inactivo);
+        when(categoriaRepository.existsById(5L)).thenReturn(true);
+        when(marcaRepository.existsById(5L)).thenReturn(true);
+        when(coleccionRepository.existsById(5L)).thenReturn(true);
+        when(jugadorRepository.existsById(5L)).thenReturn(true);
+        when(productoRepository.findByIdCategoria(5L)).thenReturn(asociados);
+        when(productoRepository.findByIdMarca(5L)).thenReturn(asociados);
+        when(productoRepository.findByIdColeccion(5L)).thenReturn(asociados);
+        when(productoRepository.findByIdJugador(5L)).thenReturn(asociados);
+
+        assertThat(service.listarProductosCategoria(5L).orElseThrow()).containsExactly(activo, sinEstado);
+        assertThat(service.listarProductosMarca(5L).orElseThrow()).containsExactly(activo, sinEstado);
+        assertThat(service.listarProductosColeccion(5L).orElseThrow()).containsExactly(activo, sinEstado);
+        assertThat(service.listarProductosJugador(5L).orElseThrow()).containsExactly(activo, sinEstado);
+    }
+
+    @Test
+    void listarBannersActivosConservaElOrdenDeLaConsulta() {
+        Banner primero = new Banner();
+        primero.setOrden(1);
+        Banner segundo = new Banner();
+        segundo.setOrden(2);
+        when(bannerRepository.findByActivoTrueOrderByOrdenAsc()).thenReturn(List.of(primero, segundo));
+
+        assertThat(service.listarBannersActivos()).containsExactly(primero, segundo);
     }
 
     private Producto producto(Long id, Boolean activo) {
