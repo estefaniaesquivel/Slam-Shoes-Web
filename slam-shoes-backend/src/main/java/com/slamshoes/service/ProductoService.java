@@ -6,7 +6,9 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 import com.slamshoes.dto.VarianteModeloDTO;
+import com.slamshoes.model.Marca;
 import com.slamshoes.model.Producto;
+import com.slamshoes.repository.MarcaRepository;
 import com.slamshoes.repository.ProductoRepository;
 
 /*REFACTOR: Extract Class y Move Method
@@ -16,9 +18,11 @@ RAZON: Se trasladaron aquí las operaciones CRUD de productos y el mapeo de vari
 public class ProductoService implements IProductoService {
 
     private final ProductoRepository productoRepository;
+    private final MarcaRepository marcaRepository;
 
-    public ProductoService(ProductoRepository productoRepository) {
+    public ProductoService(ProductoRepository productoRepository, MarcaRepository marcaRepository) {
         this.productoRepository = productoRepository;
+        this.marcaRepository = marcaRepository;
     }
 
     @Override
@@ -50,6 +54,7 @@ public class ProductoService implements IProductoService {
 
     @Override
     public Producto guardarProducto(Producto producto) {
+        asignarMarcaRelacion(producto);
         return productoRepository.save(producto);
     }
 
@@ -57,7 +62,6 @@ public class ProductoService implements IProductoService {
     public Optional<Producto> actualizarProducto(Long id, Producto detalles) {
         return productoRepository.findById(id).map(producto -> {
             producto.setNombre(detalles.getNombre());
-            producto.setMarca(detalles.getMarca());
             producto.setDescripcion(detalles.getDescripcion());
             producto.setPrecio(detalles.getPrecio());
             producto.setImagenUrl(detalles.getImagenUrl());
@@ -65,11 +69,19 @@ public class ProductoService implements IProductoService {
             producto.setIdJugador(detalles.getIdJugador());
             producto.setIdColeccion(detalles.getIdColeccion());
             producto.setIdMarca(detalles.getIdMarca());
+            asignarMarcaRelacion(producto);
             producto.setActivo(detalles.getActivo());
             producto.setModelo(detalles.getModelo());
             producto.setEsTendencia(detalles.getEsTendencia());
             return productoRepository.save(producto);
         });
+    }
+
+    private void asignarMarcaRelacion(Producto producto) {
+        Marca marca = producto.getIdMarca() == null
+                ? null
+                : marcaRepository.findById(producto.getIdMarca()).orElse(null);
+        producto.setMarcaRelacion(marca);
     }
 
     @Override

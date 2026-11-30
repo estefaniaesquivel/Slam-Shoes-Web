@@ -71,10 +71,9 @@ public class ProductoAdminService implements IProductoAdminService {
     private final IStorageService storageService;
 
     // REFACTOR: Replace Primitive with Object
-    // RAZON: Antes el controlador devolvía los tres datos resueltos de validarComunes en el record privado Resueltos junto
-    // a 8 parámetros sueltos. Ahora este record (RelacionesResueltas: nombreMarca, idColeccion, idJugador) viaja dentro
-    // del servicio como resultado único de validarComunes.
-    private record RelacionesResueltas(String nombreMarca, Long idColeccion, Long idJugador) {}
+    // RAZON: Antes el controlador devolvía los dos datos resueltos de validarComunes en valores separados. Ahora este
+    // record (RelacionesResueltas: idColeccion, idJugador) viaja dentro del servicio como resultado único.
+    private record RelacionesResueltas(Long idColeccion, Long idJugador) {}
 
     // REFACTOR: Remove Setting Method
     // RAZON: Antes las 4 dependencias del servicio eran campos @Autowired privados y el controlador cargaba otras 5.
@@ -170,7 +169,7 @@ public class ProductoAdminService implements IProductoAdminService {
         List<String> urls = subirImagenesNuevas(carpeta, imagenes, rutas);
 
         try {
-            Producto creado = guardar(datos, r.nombreMarca(), r.idColeccion(), r.idJugador(), urls);
+            Producto creado = guardar(datos, r.idColeccion(), r.idJugador(), urls);
             return Map.of("idProducto", creado.getIdProducto(), "nombre", creado.getNombre(), "carpeta", carpeta);
         } catch (RuntimeException e) {
             storageService.eliminar(rutas);
@@ -206,7 +205,7 @@ public class ProductoAdminService implements IProductoAdminService {
         List<String> urlsFinales = resolverUrlsEdicion(carpeta, datos.imagenes(), archivos, rutasNuevas);
 
         try {
-            Producto actualizado = actualizar(id, datos, r.nombreMarca(), r.idColeccion(), r.idJugador(), urlsFinales);
+            Producto actualizado = actualizar(id, datos, r.idColeccion(), r.idJugador(), urlsFinales);
             limpiarImagenesQuitadas(urlsActuales, urlsFinales);
             return Map.of("idProducto", actualizado.getIdProducto(), "nombre", actualizado.getNombre());
         } catch (RuntimeException e) {
@@ -219,16 +218,15 @@ public class ProductoAdminService implements IProductoAdminService {
      * Persiste un producto nuevo junto con sus variantes y galería de imágenes en una transacción.
      *
      * @param d datos del nuevo producto
-     * @param nombreMarca nombre resuelto de la marca
      * @param idColeccion identificador de colección opcional
      * @param idJugador identificador de jugador opcional
      * @param urlsImagenes URLs públicas de la galería en orden
      * @return entidad {@link Producto} guardada
      */
     @Transactional
-    public Producto guardar(ProductoNuevoDTO d, String nombreMarca, Long idColeccion, Long idJugador, List<String> urlsImagenes) {
+    public Producto guardar(ProductoNuevoDTO d, Long idColeccion, Long idJugador, List<String> urlsImagenes) {
         Producto p = new Producto();
-        aplicarDatosComunes(p, d, nombreMarca, idColeccion, idJugador, urlsImagenes.get(0));
+        aplicarDatosComunes(p, d, idColeccion, idJugador, urlsImagenes.get(0));
         p = productoRepository.save(p);
 
         for (ColorTallasDTO c : d.colores()) {
@@ -237,7 +235,7 @@ public class ProductoAdminService implements IProductoAdminService {
                 v.setIdProducto(p.getIdProducto());
                 v.setColor(colorBD(c.color()));
                 v.setTalla(t.talla());
-                v.setStock(t.stock() == null ? 0 : t.stock());
+                v.setStock(java.util.Optional.ofNullable(t.stock()).orElse(0));
                 productoTallaRepository.save(v);
             }
         }
@@ -250,19 +248,18 @@ public class ProductoAdminService implements IProductoAdminService {
      *
      * @param idProducto identificador del producto
      * @param d datos actualizados del producto
-     * @param nombreMarca nombre resuelto de la marca
      * @param idColeccion identificador de colección opcional
      * @param idJugador identificador de jugador opcional
      * @param urlsImagenes URLs finales de la galería en orden
      * @return entidad {@link Producto} actualizada
      */
     @Transactional
-    public Producto actualizar(Long idProducto, ProductoEdicionDTO d, String nombreMarca, Long idColeccion,
+    public Producto actualizar(Long idProducto, ProductoEdicionDTO d, Long idColeccion,
                                Long idJugador, List<String> urlsImagenes) {
         Producto p = productoRepository.findById(idProducto)
                 .orElseThrow(() -> new RecursoNoEncontradoException("El producto no existe"));
 
-        aplicarDatosComunes(p, d, nombreMarca, idColeccion, idJugador, urlsImagenes.get(0));
+        aplicarDatosComunes(p, d, idColeccion, idJugador, urlsImagenes.get(0));
         p = productoRepository.save(p);
 
         sincronizarVariantes(idProducto, d.colores());
@@ -302,14 +299,13 @@ public class ProductoAdminService implements IProductoAdminService {
     // RAZON: Antes guardar() y actualizar() repetían el mismo bloque de 12 líneas p.setNombre/setDescripcion/setPrecio...
     // (una copia por cada método). Ahora un solo método lo aplica y recibe un ProductoBaseDTO (Introduce Parameter
     // Object / Extract Interface), de modo que sirve tanto a ProductoNuevoDTO como a ProductoEdicionDTO.
-    private void aplicarDatosComunes(Producto p, ProductoBaseDTO d, String nombreMarca,
-                                     Long idColeccion, Long idJugador, String urlPortada) {
+    private void aplicarDatosComunes(Producto p, ProductoBaseDTO d, Long idColeccion,
+                                     Long idJugador, String urlPortada) {
         p.setNombre(d.nombre().trim());
         p.setDescripcion(d.descripcion() == null || d.descripcion().isBlank() ? null : d.descripcion().trim());
         p.setPrecio(d.precio());
         p.setIdCategoria(d.idCategoria());
         p.setIdMarca(d.idMarca());
-        p.setMarca(nombreMarca);
         p.setIdColeccion(idColeccion);
         p.setIdJugador(idJugador);
         p.setActivo(d.activo() == null ? Boolean.TRUE : d.activo());
@@ -334,7 +330,7 @@ public class ProductoAdminService implements IProductoAdminService {
         Long idColeccion = resolverColeccion(d.coleccion());
         Long idJugador = resolverJugador(d.jugador());
         validarColoresYTallas(d.colores(), coloresPermitidosExtra);
-        return new RelacionesResueltas(marca.getNombre(), idColeccion, idJugador);
+        return new RelacionesResueltas(idColeccion, idJugador);
     }
 
     // REFACTOR: Extract Method
@@ -488,7 +484,8 @@ public class ProductoAdminService implements IProductoAdminService {
                     v.setColor(colorBD(c.color()));
                     v.setTalla(t.talla());
                 }
-                v.setStock(t.stock() == null ? 0 : t.stock());
+                Integer stock = t.stock();
+                v.setStock(stock != null ? stock : 0);
                 productoTallaRepository.save(v);
             }
         }

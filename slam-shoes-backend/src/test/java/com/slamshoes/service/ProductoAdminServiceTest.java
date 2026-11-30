@@ -152,7 +152,7 @@ class ProductoAdminServiceTest {
                 List.of(new ColorTallasDTO("Negro", List.of(new TallaStockDTO("27", 4)))),
                 List.of(new ImagenAdminDTO("https://cdn/1.webp", 1)));
 
-        service.actualizar(1L, dto, "Nike", null, null, List.of("https://cdn/1.webp"));
+        service.actualizar(1L, dto, null, null, List.of("https://cdn/1.webp"));
 
         assertThat(existenteConPedido.getStock()).isZero();
         verify(productoTallaRepository, never()).delete(existenteConPedido);

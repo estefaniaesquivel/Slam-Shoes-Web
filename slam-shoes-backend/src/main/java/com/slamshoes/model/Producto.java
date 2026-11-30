@@ -1,11 +1,22 @@
 package com.slamshoes.model;
 
+import java.util.Objects;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+
+/*REFACTOR: Replace Magic Number/String
+RAZON: Se eliminó el campo marca duplicado; el nombre se obtiene de la relación Marca asociada a idMarca, manteniendo la salida JSON como texto.*/
 
 @Entity
 @Table(name = "productos")
@@ -28,8 +39,12 @@ public class Producto {
     @Column(name = "id_marca")
     private Long idMarca; // Llave foránea hacia la tabla marcas
 
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "id_marca", insertable = false, updatable = false)
+    private Marca marcaRelacion;
+
     private String nombre;
-    private String marca;
     
     @Column(columnDefinition = "TEXT")
     private String descripcion;
@@ -63,13 +78,25 @@ public class Producto {
     public void setIdColeccion(Long idColeccion) { this.idColeccion = idColeccion; }
 
     public Long getIdMarca() { return idMarca; }
-    public void setIdMarca(Long idMarca) { this.idMarca = idMarca; }
+    public void setIdMarca(Long idMarca) {
+        if (!Objects.equals(this.idMarca, idMarca)) {
+            marcaRelacion = null;
+        }
+        this.idMarca = idMarca;
+    }
+
+    @JsonProperty(value = "marca", access = JsonProperty.Access.READ_ONLY)
+    public String getMarca() {
+        return marcaRelacion == null ? null : marcaRelacion.getNombre();
+    }
+
+    @JsonIgnore
+    public void setMarcaRelacion(Marca marcaRelacion) {
+        this.marcaRelacion = marcaRelacion;
+    }
 
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }
-
-    public String getMarca() { return marca; }
-    public void setMarca(String marca) { this.marca = marca; }
 
     public String getDescripcion() { return descripcion; }
     public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
