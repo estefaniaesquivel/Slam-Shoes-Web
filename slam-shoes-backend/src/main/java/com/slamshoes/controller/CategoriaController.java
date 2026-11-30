@@ -2,7 +2,6 @@ package com.slamshoes.controller;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,28 +11,30 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.slamshoes.model.Categoria;
 import com.slamshoes.model.Producto;
-import com.slamshoes.repository.CategoriaRepository;
-import com.slamshoes.repository.ProductoRepository;
+import com.slamshoes.service.ICatalogoService;
 
+/*REFACTOR: Extract Class y Move Method
+
+RAZON: Las consultas de categorías y productos relacionados, incluido el filtro de productos activos, se movieron a CatalogoService.*/
 @RestController
 @RequestMapping("/api/categorias")
 @CrossOrigin(origins = "*")
 public class CategoriaController {
 
-    @Autowired
-    private CategoriaRepository repo;
+    private final ICatalogoService catalogoService;
 
-    @Autowired
-    private ProductoRepository productoRepository;
+    public CategoriaController(ICatalogoService catalogoService) {
+        this.catalogoService = catalogoService;
+    }
 
     @GetMapping
     public List<Categoria> listar() {
-        return repo.findAllByOrderByNombreAsc();
+        return catalogoService.listarCategorias();
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Categoria> obtener(@PathVariable Long id) {
-        return repo.findById(id)
+        return catalogoService.obtenerCategoria(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -41,12 +42,8 @@ public class CategoriaController {
     // Catálogo: productos activos relacionados mediante productos.id_categoria
     @GetMapping("/{id}/productos")
     public ResponseEntity<List<Producto>> listarProductos(@PathVariable Long id) {
-        if (!repo.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        List<Producto> productos = productoRepository.findByIdCategoria(id).stream()
-                .filter(p -> !Boolean.FALSE.equals(p.getActivo()))
-                .toList();
-        return ResponseEntity.ok(productos);
+        return catalogoService.listarProductosCategoria(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }

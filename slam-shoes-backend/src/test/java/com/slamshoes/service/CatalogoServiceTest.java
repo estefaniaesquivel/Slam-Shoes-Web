@@ -1,0 +1,68 @@
+package com.slamshoes.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.slamshoes.model.Producto;
+import com.slamshoes.repository.BannerRepository;
+import com.slamshoes.repository.CategoriaRepository;
+import com.slamshoes.repository.ColeccionRepository;
+import com.slamshoes.repository.JugadorRepository;
+import com.slamshoes.repository.MarcaRepository;
+import com.slamshoes.repository.NovedadRepository;
+import com.slamshoes.repository.ProductoImagenRepository;
+import com.slamshoes.repository.ProductoRepository;
+import com.slamshoes.repository.ProductoTallaRepository;
+
+@ExtendWith(MockitoExtension.class)
+class CatalogoServiceTest {
+
+    @Mock private BannerRepository bannerRepository;
+    @Mock private CategoriaRepository categoriaRepository;
+    @Mock private ColeccionRepository coleccionRepository;
+    @Mock private JugadorRepository jugadorRepository;
+    @Mock private MarcaRepository marcaRepository;
+    @Mock private NovedadRepository novedadRepository;
+    @Mock private ProductoRepository productoRepository;
+    @Mock private ProductoImagenRepository productoImagenRepository;
+    @Mock private ProductoTallaRepository productoTallaRepository;
+
+    private CatalogoService service;
+
+    @BeforeEach
+    void setUp() {
+        service = new CatalogoService(
+                bannerRepository, categoriaRepository, coleccionRepository, jugadorRepository,
+                marcaRepository, novedadRepository, productoRepository, productoImagenRepository,
+                productoTallaRepository);
+    }
+
+    @Test
+    void listarProductosCategoriaFiltraDesactivadosYConservaCategoriaInexistenteComoAusente() {
+        Producto activo = producto(1L, true);
+        Producto sinEstado = producto(2L, null);
+        Producto inactivo = producto(3L, false);
+        when(categoriaRepository.existsById(10L)).thenReturn(true);
+        when(categoriaRepository.existsById(99L)).thenReturn(false);
+        when(productoRepository.findByIdCategoria(10L)).thenReturn(List.of(activo, sinEstado, inactivo));
+
+        assertThat(service.listarProductosCategoria(10L).orElseThrow())
+                .containsExactly(activo, sinEstado);
+        assertThat(service.listarProductosCategoria(99L)).isEmpty();
+    }
+
+    private Producto producto(Long id, Boolean activo) {
+        Producto producto = new Producto();
+        producto.setIdProducto(id);
+        producto.setActivo(activo);
+        return producto;
+    }
+}
