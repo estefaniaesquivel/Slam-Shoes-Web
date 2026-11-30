@@ -3,28 +3,33 @@ package com.slamshoes.proveedores;
 import java.util.Map;
 import java.util.Set;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import com.slamshoes.broker.EstadoRespuesta;
 import com.slamshoes.broker.ProveedorServicio;
 import com.slamshoes.broker.Respuesta;
 import com.slamshoes.broker.Solicitud;
-import com.slamshoes.model.Usuario;
+import com.slamshoes.dto.RegistroDTO;
+import com.slamshoes.dto.UsuarioPublicoDTO;
+import com.slamshoes.exception.CorreoYaRegistradoException;
+import com.slamshoes.exception.CredencialesInvalidasException;
+import com.slamshoes.exception.ValidacionException;
 import static com.slamshoes.providers.ProveedorUtil.mapa;
-import com.slamshoes.repository.UsuarioRepository;
-import com.slamshoes.service.UsuarioService;
+import com.slamshoes.service.IUsuarioService;
 
+// REFACTOR: Extract Class (la lógica sale; queda un adaptador)
+// RAZÓN: Antes esta clase tenía las validaciones, la comparación BCrypt, el armado del usuario y tres dependencias
+// @Autowired (repositorio, servicio y codificador). Esa lógica ahora vive en UsuarioService; aquí solo se traducen los
+// parámetros del Broker a llamadas de IUsuarioService y las excepciones a EstadoRespuesta. El servicio "usuarios" sigue
+// registrado en el Broker (monitoreo y /api/gateway/usuarios) sin duplicar reglas de negocio.
 /**
- * Proveedor REAL del servicio "usuarios" (con base de datos): autenticacion y registro.
- *
- * Reglas que viven aqui y no en el controlador: las contrasenas se comparan con BCrypt, el rol de
- * un registro publico SIEMPRE es CLIENTE y NUNCA se devuelve el hash de la contrasena.
+ * Proveedor del servicio "usuarios" para el Broker: adaptador delgado hacia {@link IUsuarioService}.
  *
  * Operaciones:
- *  - autenticar {correo, contrasena}          -> datos publicos del usuario (NO_AUTORIZADO si no coincide)
+ *  - autenticar {correo, contrasena}          -> datos públicos del usuario (NO_AUTORIZADO si no coincide)
  *  - registrar  {nombre, correo, contrasena}  -> usuario creado (CONFLICTO si el correo ya existe)
+ *
+ * El controlador REST de usuarios ya no pasa por aquí: llama directo al servicio.
  */
 @Component
 public class ServicioUsuariosJpa implements ProveedorServicio {
@@ -32,9 +37,14 @@ public class ServicioUsuariosJpa implements ProveedorServicio {
     private static final String NOMBRE_CLASE = "ServicioUsuariosJpa";
     private static final Set<String> OPERACIONES = Set.of("autenticar", "registrar");
 
-    @Autowired private UsuarioRepository usuarioRepository;
-    @Autowired private UsuarioService usuarioService;
-    @Autowired private BCryptPasswordEncoder passwordEncoder;
+    private final IUsuarioService usuarioService;
+
+    /**
+     * @param usuarioService servicio con las reglas de negocio de cuentas
+     */
+    public ServicioUsuariosJpa(IUsuarioService usuarioService) {
+        this.usuarioService = usuarioService;
+    }
 
     @Override
     public String getNombreServicio() {
@@ -49,64 +59,43 @@ public class ServicioUsuariosJpa implements ProveedorServicio {
     @Override
     public Respuesta ejecutar(Solicitud solicitud) {
         String id = solicitud.getIdSolicitud();
-        switch (solicitud.getOperacion()) {
-            case "autenticar":
-                return autenticar(id, solicitud.getParametros());
-            case "registrar":
-                return registrar(id, solicitud.getParametros());
-            default:
-                return Respuesta.error(id, EstadoRespuesta.OPERACION_NO_SOPORTADA,
-                        "Operacion no soportada: " + solicitud.getOperacion());
+        Map<String, Object> p = solicitud.getParametros();
+        try {
+            switch (solicitud.getOperacion()) {
+                case "autenticar":
+                    return Respuesta.exito(id, resultado(usuarioService.autenticar(
+                            texto(p.get("correo")), texto(p.get("contrasena")))));
+                case "registrar":
+                    return Respuesta.exito(id, resultado(usuarioService.registrar(leerRegistro(p))));
+                default:
+                    return Respuesta.error(id, EstadoRespuesta.OPERACION_NO_SOPORTADA,
+                            "Operacion no soportada: " + solicitud.getOperacion());
+            }
+        } catch (CredencialesInvalidasException e) {
+            return Respuesta.error(id, EstadoRespuesta.NO_AUTORIZADO, e.getMessage());
+        } catch (CorreoYaRegistradoException e) {
+            return Respuesta.error(id, EstadoRespuesta.CONFLICTO, e.getMessage());
+        } catch (ValidacionException e) {
+            return Respuesta.error(id, EstadoRespuesta.PARAMETROS_INVALIDOS, e.getMessage());
         }
     }
 
-    private Respuesta autenticar(String id, Map<String, Object> parametros) {
-        String correo = texto(parametros.get("correo"));
-        String contrasena = parametros.get("contrasena") == null ? "" : parametros.get("contrasena").toString();
-        if (correo.isEmpty() || contrasena.isEmpty()) {
-            return Respuesta.error(id, EstadoRespuesta.PARAMETROS_INVALIDOS, "Escribe tu correo y tu contraseña");
-        }
-
-        Usuario usuario = usuarioRepository.findByCorreo(correo);
-        // Mismo mensaje si falla el correo o la contrasena: no se revela cual de los dos fue
-        if (usuario == null || usuario.getContrasenaHash() == null
-                || !passwordEncoder.matches(contrasena, usuario.getContrasenaHash())) {
-            return Respuesta.error(id, EstadoRespuesta.NO_AUTORIZADO, "Correo o contraseña incorrectos");
-        }
-        return Respuesta.exito(id, usuarioPublico(usuario));
+    private static RegistroDTO leerRegistro(Map<String, Object> p) {
+        RegistroDTO datos = new RegistroDTO();
+        datos.setNombre(texto(p.get("nombre")));
+        datos.setCorreo(texto(p.get("correo")));
+        datos.setContrasena(texto(p.get("contrasena")));
+        return datos;
     }
 
-    private Respuesta registrar(String id, Map<String, Object> parametros) {
-        String nombre = texto(parametros.get("nombre"));
-        String correo = texto(parametros.get("correo"));
-        String contrasena = parametros.get("contrasena") == null ? "" : parametros.get("contrasena").toString();
-
-        if (nombre.isEmpty() || correo.isEmpty() || contrasena.length() < 6) {
-            return Respuesta.error(id, EstadoRespuesta.PARAMETROS_INVALIDOS,
-                    "Nombre, correo y contraseña (mínimo 6 caracteres) son obligatorios");
-        }
-        if (!correo.contains("@")) {
-            return Respuesta.error(id, EstadoRespuesta.PARAMETROS_INVALIDOS, "El correo '" + correo + "' no es válido");
-        }
-        if (usuarioRepository.findByCorreo(correo) != null) {
-            return Respuesta.error(id, EstadoRespuesta.CONFLICTO, "Ese correo ya está registrado");
-        }
-
-        Usuario nuevo = new Usuario();
-        nuevo.setNombre(nombre);
-        nuevo.setCorreo(correo);
-        nuevo.setContrasenaHash(contrasena); // el servicio la encripta con BCrypt y fuerza rol = CLIENTE
-        Usuario guardado = usuarioService.registrarUsuario(nuevo);
-        return Respuesta.exito(id, usuarioPublico(guardado));
+    /** Datos que pueden salir del proveedor: nunca el hash de la contraseña. */
+    private static Map<String, Object> resultado(UsuarioPublicoDTO u) {
+        return mapa("atendidoPor", NOMBRE_CLASE, "idUsuario", u.idUsuario(), "nombre", u.nombre(),
+                "correo", u.correo(), "rol", u.rol() == null ? null : u.rol().name(), "fechaRegistro", u.fechaRegistro());
     }
 
-    /** Datos que pueden salir del proveedor: nunca el hash de la contrasena. */
-    private Map<String, Object> usuarioPublico(Usuario u) {
-        return mapa("atendidoPor", NOMBRE_CLASE, "idUsuario", u.getIdUsuario(), "nombre", u.getNombre(),
-                "correo", u.getCorreo(), "rol", u.getRol(), "fechaRegistro", u.getFechaRegistro());
-    }
-
+    // No se recorta: la contraseña debe viajar tal cual; el servicio recorta nombre y correo.
     private static String texto(Object valor) {
-        return valor == null ? "" : valor.toString().trim();
+        return valor == null ? "" : valor.toString();
     }
 }
