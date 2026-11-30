@@ -18,6 +18,7 @@ import com.slamshoes.model.Novedad;
 import com.slamshoes.model.Producto;
 import com.slamshoes.model.ProductoImagen;
 import com.slamshoes.model.ProductoTalla;
+import com.slamshoes.exception.RecursoNoEncontradoException;
 import com.slamshoes.repository.BannerRepository;
 import com.slamshoes.repository.CategoriaRepository;
 import com.slamshoes.repository.ColeccionRepository;
@@ -28,8 +29,8 @@ import com.slamshoes.repository.ProductoImagenRepository;
 import com.slamshoes.repository.ProductoRepository;
 import com.slamshoes.repository.ProductoTallaRepository;
 
-/*REFACTOR: Extract Class y Move Method
-RAZON: Se centralizaron aquí las consultas de banners, catálogos, novedades, imágenes y tallas que antes ejecutaban directamente los controladores.*/
+/*REFACTOR: Extract Class, Move Method y Replace Error Code with Exception
+RAZON: Se centralizaron consultas del catálogo y los métodos de búsqueda por ID ahora lanzan RecursoNoEncontradoException en vez de devolver códigos HTTP opcionales al controlador.*/
 
 @Service
 public class CatalogoService implements ICatalogoService {
@@ -76,8 +77,9 @@ public class CatalogoService implements ICatalogoService {
     }
 
     @Override
-    public Optional<Categoria> obtenerCategoria(Long id) {
-        return categoriaRepository.findById(id);
+    public Categoria obtenerCategoria(Long id) {
+        return categoriaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe la categoría con id " + id));
     }
 
     @Override
@@ -94,8 +96,9 @@ public class CatalogoService implements ICatalogoService {
     }
 
     @Override
-    public Optional<Coleccion> obtenerColeccion(Long id) {
-        return coleccionRepository.findById(id);
+    public Coleccion obtenerColeccion(Long id) {
+        return coleccionRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe la colección con id " + id));
     }
 
     @Override
@@ -112,8 +115,9 @@ public class CatalogoService implements ICatalogoService {
     }
 
     @Override
-    public Optional<Jugador> obtenerJugador(Long id) {
-        return jugadorRepository.findById(id);
+    public Jugador obtenerJugador(Long id) {
+        return jugadorRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe el jugador con id " + id));
     }
 
     @Override
@@ -130,8 +134,9 @@ public class CatalogoService implements ICatalogoService {
     }
 
     @Override
-    public Optional<Marca> obtenerMarca(Long id) {
-        return marcaRepository.findById(id);
+    public Marca obtenerMarca(Long id) {
+        return marcaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe la marca con id " + id));
     }
 
     @Override

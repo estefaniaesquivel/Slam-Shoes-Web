@@ -13,9 +13,8 @@ import com.slamshoes.model.Marca;
 import com.slamshoes.model.Producto;
 import com.slamshoes.service.ICatalogoService;
 
-/*REFACTOR: Extract Class y Move Method
-
-RAZON: Las consultas de marcas y productos relacionados, incluido el filtro de productos activos, se movieron a CatalogoService.*/
+/*REFACTOR: Extract Class, Move Method y Replace Error Code with Exception
+RAZON: Las consultas de marcas se movieron a CatalogoService, que ahora lanza RecursoNoEncontradoException para centralizar el HTTP 404 en GlobalExceptionHandler.*/
 @RestController
 @RequestMapping("/api/marcas")
 @CrossOrigin(origins = "*")
@@ -34,9 +33,7 @@ public class MarcaController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Marca> obtener(@PathVariable Long id) {
-        return catalogoService.obtenerMarca(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(catalogoService.obtenerMarca(id));
     }
 
     // Catálogo: productos activos relacionados mediante productos.id_marca

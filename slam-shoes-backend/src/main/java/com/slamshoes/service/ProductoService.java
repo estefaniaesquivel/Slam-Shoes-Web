@@ -6,13 +6,14 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 import com.slamshoes.dto.VarianteModeloDTO;
+import com.slamshoes.exception.RecursoNoEncontradoException;
 import com.slamshoes.model.Marca;
 import com.slamshoes.model.Producto;
 import com.slamshoes.repository.MarcaRepository;
 import com.slamshoes.repository.ProductoRepository;
 
-/*REFACTOR: Extract Class y Move Method
-RAZON: Se trasladaron aquí las operaciones CRUD de productos y el mapeo de variantes a VarianteModeloDTO que antes pertenecían a ProductoController.*/
+/*REFACTOR: Extract Class, Move Method y Replace Error Code with Exception
+RAZON: Se trasladaron aquí las operaciones CRUD y el mapeo de variantes; la búsqueda de producto por ID lanza RecursoNoEncontradoException para centralizar el 404.*/
 
 @Service
 public class ProductoService implements IProductoService {
@@ -31,8 +32,9 @@ public class ProductoService implements IProductoService {
     }
 
     @Override
-    public Optional<Producto> obtenerProductoPorId(Long id) {
-        return productoRepository.findById(id);
+    public Producto obtenerProductoPorId(Long id) {
+        return productoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe el producto con id " + id));
     }
 
     @Override

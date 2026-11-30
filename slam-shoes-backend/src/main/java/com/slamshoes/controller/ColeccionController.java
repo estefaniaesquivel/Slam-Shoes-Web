@@ -13,9 +13,8 @@ import com.slamshoes.model.Coleccion;
 import com.slamshoes.model.Producto;
 import com.slamshoes.service.ICatalogoService;
 
-/*REFACTOR: Extract Class y Move Method
-
-RAZON: Las consultas de colecciones y productos relacionados, incluido el filtro de productos activos, se movieron a CatalogoService.*/
+/*REFACTOR: Extract Class, Move Method y Replace Error Code with Exception
+RAZON: Las consultas de colecciones se movieron a CatalogoService, que ahora lanza RecursoNoEncontradoException para centralizar el HTTP 404 en GlobalExceptionHandler.*/
 @RestController
 @RequestMapping("/api/colecciones")
 @CrossOrigin(origins = "*")
@@ -36,9 +35,7 @@ public class ColeccionController {
     // Una colección (nombre, descripción e imagen)
     @GetMapping("/{id}")
     public ResponseEntity<Coleccion> obtenerColeccion(@PathVariable Long id) {
-        return catalogoService.obtenerColeccion(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(catalogoService.obtenerColeccion(id));
     }
 
     // Catálogo de la colección (productos.id_coleccion); se omiten los desactivados

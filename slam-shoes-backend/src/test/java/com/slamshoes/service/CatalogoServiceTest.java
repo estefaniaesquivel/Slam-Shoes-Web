@@ -1,9 +1,11 @@
 package com.slamshoes.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.slamshoes.model.Producto;
+import com.slamshoes.exception.RecursoNoEncontradoException;
 import com.slamshoes.repository.BannerRepository;
 import com.slamshoes.repository.CategoriaRepository;
 import com.slamshoes.repository.ColeccionRepository;
@@ -57,6 +60,19 @@ class CatalogoServiceTest {
         assertThat(service.listarProductosCategoria(10L).orElseThrow())
                 .containsExactly(activo, sinEstado);
         assertThat(service.listarProductosCategoria(99L)).isEmpty();
+    }
+
+    @Test
+    void obtenerEntidadesPorIdInexistenteLanzaRecursoNoEncontrado() {
+        when(categoriaRepository.findById(99L)).thenReturn(Optional.empty());
+        when(coleccionRepository.findById(99L)).thenReturn(Optional.empty());
+        when(jugadorRepository.findById(99L)).thenReturn(Optional.empty());
+        when(marcaRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.obtenerCategoria(99L)).isInstanceOf(RecursoNoEncontradoException.class);
+        assertThatThrownBy(() -> service.obtenerColeccion(99L)).isInstanceOf(RecursoNoEncontradoException.class);
+        assertThatThrownBy(() -> service.obtenerJugador(99L)).isInstanceOf(RecursoNoEncontradoException.class);
+        assertThatThrownBy(() -> service.obtenerMarca(99L)).isInstanceOf(RecursoNoEncontradoException.class);
     }
 
     private Producto producto(Long id, Boolean activo) {

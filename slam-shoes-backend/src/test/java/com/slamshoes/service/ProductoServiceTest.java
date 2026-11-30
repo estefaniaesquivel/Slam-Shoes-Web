@@ -1,6 +1,7 @@
 package com.slamshoes.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -14,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.slamshoes.dto.VarianteModeloDTO;
+import com.slamshoes.exception.RecursoNoEncontradoException;
 import com.slamshoes.model.Marca;
 import com.slamshoes.model.Producto;
 import com.slamshoes.repository.MarcaRepository;
@@ -57,6 +59,16 @@ class ProductoServiceTest {
         assertThat(producto.getMarca()).isEqualTo("Nike");
         assertThat(Arrays.stream(Producto.class.getDeclaredFields())
                 .noneMatch(campo -> campo.getName().equals("marca"))).isTrue();
+    }
+
+    @Test
+    void obtenerProductoInexistenteLanzaRecursoNoEncontrado() {
+        when(productoRepository.findById(404L)).thenReturn(Optional.empty());
+
+        IProductoService service = new ProductoService(productoRepository, marcaRepository);
+
+        assertThatThrownBy(() -> service.obtenerProductoPorId(404L))
+                .isInstanceOf(RecursoNoEncontradoException.class);
     }
 
     private Producto producto(Long id, String modelo, Boolean activo) {

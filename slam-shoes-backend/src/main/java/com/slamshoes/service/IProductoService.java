@@ -12,7 +12,7 @@ RAZON: Separa el contrato de productos de su implementación para desacoplar Pro
 public interface IProductoService {
 
     List<Producto> listarProductos();
-    Optional<Producto> obtenerProductoPorId(Long id);
+    Producto obtenerProductoPorId(Long id);
     Optional<List<VarianteModeloDTO>> listarVariantes(Long id);
     Producto guardarProducto(Producto producto);
     Optional<Producto> actualizarProducto(Long id, Producto detalles);

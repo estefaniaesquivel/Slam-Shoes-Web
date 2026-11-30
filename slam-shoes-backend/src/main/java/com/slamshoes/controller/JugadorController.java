@@ -13,9 +13,8 @@ import com.slamshoes.model.Jugador;
 import com.slamshoes.model.Producto;
 import com.slamshoes.service.ICatalogoService;
 
-/*REFACTOR: Extract Class y Move Method
-
-RAZON: Las consultas de jugadores y productos relacionados, incluido el filtro de productos activos, se movieron a CatalogoService.*/
+/*REFACTOR: Extract Class, Move Method y Replace Error Code with Exception
+RAZON: Las consultas de jugadores se movieron a CatalogoService, que ahora lanza RecursoNoEncontradoException para centralizar el HTTP 404 en GlobalExceptionHandler.*/
 @RestController
 @RequestMapping("/api/jugadores")
 @CrossOrigin(origins = "*")
@@ -36,9 +35,7 @@ public class JugadorController {
     // 2. Un jugador (nombre e imagen_url del banner de su página)
     @GetMapping("/{id}")
     public ResponseEntity<Jugador> obtenerJugador(@PathVariable Long id) {
-        return catalogoService.obtenerJugador(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(catalogoService.obtenerJugador(id));
     }
 
     // 3. Catálogo de tenis indexados al jugador (productos.id_jugador); se omiten los desactivados

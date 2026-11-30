@@ -13,9 +13,8 @@ import com.slamshoes.model.Categoria;
 import com.slamshoes.model.Producto;
 import com.slamshoes.service.ICatalogoService;
 
-/*REFACTOR: Extract Class y Move Method
-
-RAZON: Las consultas de categorías y productos relacionados, incluido el filtro de productos activos, se movieron a CatalogoService.*/
+/*REFACTOR: Extract Class, Move Method y Replace Error Code with Exception
+RAZON: Las consultas de categorías se movieron a CatalogoService, que ahora lanza RecursoNoEncontradoException para centralizar el HTTP 404 en GlobalExceptionHandler.*/
 @RestController
 @RequestMapping("/api/categorias")
 @CrossOrigin(origins = "*")
@@ -34,9 +33,7 @@ public class CategoriaController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Categoria> obtener(@PathVariable Long id) {
-        return catalogoService.obtenerCategoria(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(catalogoService.obtenerCategoria(id));
     }
 
     // Catálogo: productos activos relacionados mediante productos.id_categoria

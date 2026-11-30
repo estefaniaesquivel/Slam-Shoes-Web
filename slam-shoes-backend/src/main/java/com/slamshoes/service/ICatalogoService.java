@@ -20,19 +20,19 @@ public interface ICatalogoService {
     List<Banner> listarBannersActivos();
 
     List<Categoria> listarCategorias();
-    Optional<Categoria> obtenerCategoria(Long id);
+    Categoria obtenerCategoria(Long id);
     Optional<List<Producto>> listarProductosCategoria(Long id);
 
     List<Coleccion> listarColeccionesActivas();
-    Optional<Coleccion> obtenerColeccion(Long id);
+    Coleccion obtenerColeccion(Long id);
     Optional<List<Producto>> listarProductosColeccion(Long id);
 
     List<Jugador> listarJugadores();
-    Optional<Jugador> obtenerJugador(Long id);
+    Jugador obtenerJugador(Long id);
     Optional<List<Producto>> listarProductosJugador(Long id);
 
     List<Marca> listarMarcasActivas();
-    Optional<Marca> obtenerMarca(Long id);
+    Marca obtenerMarca(Long id);
     Optional<List<Producto>> listarProductosMarca(Long id);
 
     List<Producto> listarProductosNovedad();

@@ -17,8 +17,8 @@ import com.slamshoes.dto.VarianteModeloDTO;
 import com.slamshoes.model.Producto;
 import com.slamshoes.service.IProductoService;
 
-/*REFACTOR: Extract Class, Move Method y Extract Interface
-RAZON: Las operaciones CRUD y el mapeo de variantes se movieron a ProductoService, y el controlador depende de IProductoService para aislar pruebas web de la implementación.*/
+/*REFACTOR: Extract Class, Move Method, Extract Interface y Replace Error Code with Exception
+RAZON: Las operaciones CRUD se movieron a ProductoService, el controlador depende de IProductoService y la búsqueda por ID delega el 404 a RecursoNoEncontradoException y GlobalExceptionHandler.*/
 
 @RestController
 @RequestMapping("/api/productos")
@@ -40,9 +40,7 @@ public class ProductoController {
     // 2. READ BY ID: Obtener un producto específico para cuando el admin pulse "Editar"
     @GetMapping("/{id}")
     public ResponseEntity<Producto> obtenerProductoPorId(@PathVariable Long id) {
-        return productoService.obtenerProductoPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(productoService.obtenerProductoPorId(id));
     }
 
     // Variantes de diseño: los productos activos con el mismo "modelo" (incluye al propio producto).
