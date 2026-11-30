@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.slamshoes.exception.ConflictoEliminacionException;
+import com.slamshoes.exception.CorreoYaRegistradoException;
+import com.slamshoes.exception.CredencialesInvalidasException;
 import com.slamshoes.exception.PedidoVacioException;
 import com.slamshoes.exception.RecursoNoEncontradoException;
 import com.slamshoes.exception.StorageException;
@@ -89,6 +91,31 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(TransicionEstadoInvalidaException.class)
     public ResponseEntity<Map<String, String>> manejarTransicionEstadoInvalida(TransicionEstadoInvalidaException ex) {
+        return ResponseEntity.status(409).body(Map.of("error", ex.getMessage()));
+    }
+
+    // REFACTOR: Replace Error Code with Exception
+    // RAZÓN: Antes el login y el registro traducían estados del Broker (NO_AUTORIZADO, CONFLICTO) con RespuestaHttp dentro de
+    // UsuarioController; ahora UsuarioService lanza excepciones y estas dos respuestas se arman aquí.
+    /**
+     * Responde HTTP 401 cuando el correo o la contraseña no coinciden con ninguna cuenta.
+     *
+     * @param ex excepción de credenciales inválidas
+     * @return respuesta con código 401 y cuerpo {@code {"error": mensaje}}
+     */
+    @ExceptionHandler(CredencialesInvalidasException.class)
+    public ResponseEntity<Map<String, String>> manejarCredencialesInvalidas(CredencialesInvalidasException ex) {
+        return ResponseEntity.status(401).body(Map.of("error", ex.getMessage()));
+    }
+
+    /**
+     * Responde HTTP 409 cuando el correo del registro ya pertenece a otra cuenta.
+     *
+     * @param ex excepción de correo duplicado
+     * @return respuesta con código 409 y cuerpo {@code {"error": mensaje}}
+     */
+    @ExceptionHandler(CorreoYaRegistradoException.class)
+    public ResponseEntity<Map<String, String>> manejarCorreoYaRegistrado(CorreoYaRegistradoException ex) {
         return ResponseEntity.status(409).body(Map.of("error", ex.getMessage()));
     }
 
