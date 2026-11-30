@@ -17,8 +17,8 @@ import com.slamshoes.dto.VarianteModeloDTO;
 import com.slamshoes.model.Producto;
 import com.slamshoes.service.IProductoService;
 
-/*REFACTOR: Extract Class y Move Method
-RAZON: Las operaciones CRUD y la búsqueda y conversión de variantes a VarianteModeloDTO se movieron a ProductoService para evitar lógica de persistencia en la capa web.*/
+/*REFACTOR: Extract Class, Move Method y Extract Interface
+RAZON: Las operaciones CRUD y el mapeo de variantes se movieron a ProductoService, y el controlador depende de IProductoService para aislar pruebas web de la implementación.*/
 
 @RestController
 @RequestMapping("/api/productos")

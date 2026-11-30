@@ -12,6 +12,9 @@ import com.slamshoes.model.Producto;
 import com.slamshoes.model.ProductoImagen;
 import com.slamshoes.model.ProductoTalla;
 
+/*REFACTOR: Extract Interface
+RAZON: Define un contrato para las consultas del catálogo, permitiendo que los controladores dependan de una abstracción y que sus pruebas web puedan simular el servicio.*/
+
 public interface ICatalogoService {
 
     List<Banner> listarBannersActivos();
