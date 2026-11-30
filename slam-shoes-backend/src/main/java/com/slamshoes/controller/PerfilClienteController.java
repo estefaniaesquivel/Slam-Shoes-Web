@@ -1,9 +1,5 @@
 package com.slamshoes.controller;
 
-import java.util.Map;
-import java.util.Set;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,54 +9,37 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.slamshoes.dto.PerfilClienteDTO;
 import com.slamshoes.model.PerfilCliente;
-import com.slamshoes.repository.PerfilClienteRepository;
-import com.slamshoes.repository.UsuarioRepository;
+import com.slamshoes.service.IPerfilClienteService;
 
+// REFACTOR: Move Method (y Hide Delegate)
+// RAZÓN: Antes este controlador tenía dos repositorios @Autowired, el Set METODOS_PAGO, la validación del método de pago y
+// la construcción y guardado del perfil. Todo eso se movió a PerfilClienteService; aquí solo queda traducir HTTP y delegar
+// en IPerfilClienteService. Las rutas y los códigos siguen igual (200, 400 método inválido, 404 usuario inexistente).
 @RestController
 @RequestMapping("/api/perfiles")
 @CrossOrigin(origins = "*")
 public class PerfilClienteController {
 
-    private static final Set<String> METODOS_PAGO = Set.of("Tarjeta de débito", "Tarjeta de crédito");
+    private final IPerfilClienteService perfilService;
 
-    @Autowired
-    private PerfilClienteRepository perfilRepository;
-
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    /**
+     * @param perfilService casos de uso del perfil de cliente
+     */
+    public PerfilClienteController(IPerfilClienteService perfilService) {
+        this.perfilService = perfilService;
+    }
 
     // Perfil del cliente; si aún no lo ha llenado devuelve uno vacío
     @GetMapping("/usuario/{idUsuario}")
     public ResponseEntity<PerfilCliente> obtener(@PathVariable Long idUsuario) {
-        if (!usuarioRepository.existsById(idUsuario)) {
-            return ResponseEntity.notFound().build();
-        }
-        PerfilCliente perfil = perfilRepository.findByIdUsuario(idUsuario).orElseGet(() -> {
-            PerfilCliente vacio = new PerfilCliente();
-            vacio.setIdUsuario(idUsuario);
-            return vacio;
-        });
-        return ResponseEntity.ok(perfil);
+        return ResponseEntity.ok(perfilService.obtener(idUsuario));
     }
 
     // Crea o actualiza el perfil (dirección, método de pago como texto y talla preferida)
     @PutMapping("/usuario/{idUsuario}")
-    public ResponseEntity<?> guardar(@PathVariable Long idUsuario, @RequestBody PerfilCliente datos) {
-        if (!usuarioRepository.existsById(idUsuario)) {
-            return ResponseEntity.notFound().build();
-        }
-        String metodo = datos.getMetodoPago();
-        if (metodo != null && !metodo.isBlank() && !METODOS_PAGO.contains(metodo)) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Método de pago no válido"));
-        }
-
-        PerfilCliente perfil = perfilRepository.findByIdUsuario(idUsuario).orElseGet(PerfilCliente::new);
-        perfil.setIdUsuario(idUsuario);
-        perfil.setDireccion(datos.getDireccion());
-        perfil.setMetodoPago(metodo == null || metodo.isBlank() ? null : metodo);
-        perfil.setTallaPreferida(datos.getTallaPreferida() == null || datos.getTallaPreferida().isBlank()
-                ? null : datos.getTallaPreferida());
-        return ResponseEntity.ok(perfilRepository.save(perfil));
+    public ResponseEntity<PerfilCliente> guardar(@PathVariable Long idUsuario, @RequestBody PerfilClienteDTO datos) {
+        return ResponseEntity.ok(perfilService.guardar(idUsuario, datos));
     }
 }
