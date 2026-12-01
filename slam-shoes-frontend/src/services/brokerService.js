@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_BASE } from '@/config/api.js';
 
 // ---------------------------------------------------------------------------------------------
 // Cliente del Broker para Vue.
@@ -11,7 +12,7 @@ import axios from 'axios';
 // Flujo:  Vue -> POST /api/broker/{servicio}/{operacion} -> Broker -> Proveedor -> Broker -> Vue
 // ---------------------------------------------------------------------------------------------
 
-const API = 'http://localhost:8080/api/broker';
+const API = `${API_BASE}/api/broker`;
 
 // Error con el estado que devolvió el Broker (SERVICIO_NO_ENCONTRADO, PARAMETROS_INVALIDOS,
 // CONFLICTO, NO_AUTORIZADO, TIEMPO_AGOTADO, BROKER_NO_DISPONIBLE, ...). "message" ya es legible.
