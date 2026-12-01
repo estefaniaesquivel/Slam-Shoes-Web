@@ -50,6 +50,7 @@
 </template>
 
 <script>
+import { API_BASE } from '@/config/api.js';
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
@@ -80,8 +81,8 @@ export default {
 
       try {
         const [resJugador, resProductos] = await Promise.all([
-          axios.get(`http://localhost:8080/api/jugadores/${id}`),
-          axios.get(`http://localhost:8080/api/jugadores/${id}/productos`)
+          axios.get(`${API_BASE}/api/jugadores/${id}`),
+          axios.get(`${API_BASE}/api/jugadores/${id}/productos`)
         ]);
 
         // Si el usuario ya cambió de jugador mientras cargaba, se descarta esta respuesta

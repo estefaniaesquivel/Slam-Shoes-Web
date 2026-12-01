@@ -56,6 +56,7 @@
 </template>
 
 <script setup>
+import { API_BASE } from '@/config/api.js';
 import { ref, computed, onMounted } from 'vue';
 import axios from 'axios';
 import NavbarPrincipal from '@/components/NavbarPrincipal.vue';
@@ -76,7 +77,7 @@ const filtrados = computed(() => {
 
 onMounted(async () => {
   try {
-    const lista = (await axios.get('http://localhost:8080/api/productos')).data;
+    const lista = (await axios.get(`${API_BASE}/api/productos`)).data;
     productos.value = [...lista].sort((a, b) => a.idProducto - b.idProducto);
   } catch (e) {
     console.error('Error al cargar productos:', e);
@@ -89,7 +90,7 @@ async function eliminar() {
   const p = aEliminar.value;
   eliminando.value = true;
   try {
-    await axios.delete(`http://localhost:8080/api/admin/productos/${p.idProducto}`);
+    await axios.delete(`${API_BASE}/api/admin/productos/${p.idProducto}`);
     productos.value = productos.value.filter((x) => x.idProducto !== p.idProducto);
     aEliminar.value = null;
   } catch (e) {

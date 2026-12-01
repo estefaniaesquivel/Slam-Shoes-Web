@@ -26,13 +26,14 @@
 </template>
 
 <script>
+import { API_BASE } from '@/config/api.js';
 import { ref, computed, onMounted } from 'vue';
 import axios from 'axios';
 import ProductoCardCatalogo from '@/components/ProductoCardCatalogo.vue';
 import CarruselHorizontal from '@/components/CarruselHorizontal.vue';
 import { obtenerProductos } from '@/utils/catalogos.js';
 
-const API = 'http://localhost:8080/api';
+const API = `${API_BASE}/api`;
 const MAXIMO = 4;
 
 export default {

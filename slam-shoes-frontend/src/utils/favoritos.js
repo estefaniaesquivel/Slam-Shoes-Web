@@ -1,7 +1,8 @@
 import axios from 'axios';
 import { verificarSesionYAccionar, obtenerUsuario } from '@/utils/auth.js';
+import { API_BASE } from '@/config/api.js';
 
-const API = 'http://localhost:8080/api';
+const API = `${API_BASE}/api`;
 const CLAVE = 'slam_shoes_favoritos';
 
 export function obtenerFavoritos() {

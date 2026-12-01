@@ -73,6 +73,7 @@
 </template>
 
 <script setup>
+import { API_BASE } from '@/config/api.js';
 import { ref, computed, onMounted } from 'vue';
 import axios from 'axios';
 import SubirImagen from '@/components/SubirImagen.vue';
@@ -97,8 +98,8 @@ const colecciones = ref([]);     // para avisar si un tenis ya está en otra col
 onMounted(async () => {
   try {
     const [p, c] = await Promise.all([
-      axios.get('http://localhost:8080/api/productos'),
-      axios.get('http://localhost:8080/api/admin/colecciones')
+      axios.get(`${API_BASE}/api/productos`),
+      axios.get(`${API_BASE}/api/admin/colecciones`)
     ]);
     catalogo.value = p.data;
     colecciones.value = c.data;

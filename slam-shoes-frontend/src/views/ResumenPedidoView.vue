@@ -100,6 +100,7 @@
 </template>
 
 <script setup>
+import { API_BASE } from '@/config/api.js';
 import { ref, computed, onMounted } from 'vue';
 import axios from 'axios';
 import { useRouter } from 'vue-router';
@@ -108,7 +109,7 @@ import CarritoComponent from '@/components/CarritoComponent.vue';
 import { obtenerUsuario } from '@/utils/auth.js';
 import { pedidosBroker, nuevoIdSolicitud } from '@/services/brokerService.js';
 
-const API = 'http://localhost:8080/api';
+const API = `${API_BASE}/api`;
 const router = useRouter();
 const usuario = obtenerUsuario();
 

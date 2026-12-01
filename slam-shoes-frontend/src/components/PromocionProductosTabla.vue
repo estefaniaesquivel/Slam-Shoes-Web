@@ -134,6 +134,7 @@
 </template>
 
 <script setup>
+import { API_BASE } from '@/config/api.js';
 import { ref, reactive, computed, onMounted } from 'vue';
 import axios from 'axios';
 import ConfirmarAccion from '@/components/ConfirmarAccion.vue';
@@ -143,7 +144,7 @@ import { coincideTexto } from '@/utils/busqueda.js';
 
 const props = defineProps({ tipo: { type: String, required: true } }); // 'ofertas' | 'novedades'
 
-const API = 'http://localhost:8080/api';
+const API = `${API_BASE}/api`;
 const esOferta = computed(() => props.tipo === 'ofertas');
 const rutaAdmin = computed(() => `${API}/admin/${props.tipo}`);
 

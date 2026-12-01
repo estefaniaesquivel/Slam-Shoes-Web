@@ -29,6 +29,7 @@
 </template>
 
 <script setup>
+import { API_BASE } from '@/config/api.js';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import axios from 'axios';
@@ -52,7 +53,7 @@ const irADetalle = () => router.push(`/producto/${props.producto.idProducto}`);
 const mostrarSegunda = async () => {
   if (segundaImagen) { imagenActual.value = segundaImagen; return; }
   try {
-    const res = await axios.get(`http://localhost:8080/api/producto-imagenes/producto/${props.producto.idProducto}`);
+    const res = await axios.get(`${API_BASE}/api/producto-imagenes/producto/${props.producto.idProducto}`);
     const orden2 = res.data.find((i) => i.orden === 2);
     segundaImagen = orden2 ? orden2.urlImagen : props.producto.imagenUrl;
   } catch (e) {

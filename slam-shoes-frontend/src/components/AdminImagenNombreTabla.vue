@@ -66,6 +66,7 @@
 </template>
 
 <script setup>
+import { API_BASE } from '@/config/api.js';
 import { ref, reactive, computed, onMounted } from 'vue';
 import axios from 'axios';
 import SubirImagen from '@/components/SubirImagen.vue';
@@ -90,7 +91,7 @@ const CONFIG = {
 const cfg = computed(() => CONFIG[props.tipo]);
 const { ancho, alto, anchoVisual, etiquetaImagen, singular, deSingular, mensajeDoble } = CONFIG[props.tipo];
 
-const API = `http://localhost:8080/api/admin/${props.tipo}`;
+const API = `${API_BASE}/api/admin/${props.tipo}`;
 
 const lista = ref([]);
 const cargando = ref(true);

@@ -149,11 +149,12 @@
 </template>
 
 <script setup>
+import { API_BASE } from '@/config/api.js';
 import { ref, reactive, computed, onMounted } from 'vue';
 import axios from 'axios';
 import { COLORES, TALLAS } from '@/utils/paleta.js';
 
-const API = 'http://localhost:8080/api';
+const API = `${API_BASE}/api`;
 
 const props = defineProps({
   // 'crear' | 'editar'

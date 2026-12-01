@@ -1,5 +1,6 @@
 import { ref } from 'vue';
 import axios from 'axios';
+import { API_BASE } from '@/config/api.js';
 
 // Mejor oferta de cada producto (vigente hoy o programada). Se pide una vez y se comparte
 // con todas las tarjetas, para que la etiqueta de descuento aparezca en cualquier módulo.
@@ -12,7 +13,7 @@ export function cargarOfertas() {
   if (!promesa || Date.now() - ultimaCarga > VIGENCIA_CACHE_MS) {
     ultimaCarga = Date.now();
     promesa = axios
-      .get('http://localhost:8080/api/ofertas/resumen')
+      .get(`${API_BASE}/api/ofertas/resumen`)
       .then((r) => {
         const nuevo = {};
         r.data.forEach((o) => { nuevo[o.idProducto] = o; });

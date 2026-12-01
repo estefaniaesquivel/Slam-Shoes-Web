@@ -165,6 +165,7 @@
 </template>
 
 <script>
+import { API_BASE } from '@/config/api.js';
 import { ref, computed, nextTick, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import axios from 'axios';
@@ -292,7 +293,7 @@ export default {
 
     const cargarTotalPedidos = async () => {
       try {
-        totalPedidos.value = (await axios.get('http://localhost:8080/api/admin/pedidos/conteo')).data.total;
+        totalPedidos.value = (await axios.get(`${API_BASE}/api/admin/pedidos/conteo`)).data.total;
       } catch (error) {
         console.error('Error al cargar el contador de pedidos:', error);
       }

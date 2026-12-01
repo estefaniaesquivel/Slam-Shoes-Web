@@ -20,6 +20,7 @@
 </template>
 
 <script>
+import { API_BASE } from '@/config/api.js';
 import { ref, computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
@@ -27,7 +28,7 @@ import CarritoComponent from '@/components/CarritoComponent.vue';
 import NavbarPrincipal from '@/components/NavbarPrincipal.vue';
 import CatalogoFiltrable from '@/components/CatalogoFiltrable.vue';
 
-const API = 'http://localhost:8080/api';
+const API = `${API_BASE}/api`;
 
 export default {
   name: 'PromocionesView',

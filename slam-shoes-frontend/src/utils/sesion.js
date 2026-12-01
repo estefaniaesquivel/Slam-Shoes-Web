@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { API_BASE } from '@/config/api.js';
 
-const API = 'http://localhost:8080/api';
+const API = `${API_BASE}/api`;
 
 const CLAVE_CARRITO = 'slam_shoes_cart';
 const CLAVE_FAVORITOS = 'slam_shoes_favoritos';

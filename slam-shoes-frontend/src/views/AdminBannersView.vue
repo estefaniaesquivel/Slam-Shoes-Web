@@ -83,11 +83,27 @@
       <div class="border border-secondary rounded-3 bg-black p-3 mt-4 small">
         <h6 class="mb-2"><i class="bi bi-link-45deg me-1"></i>¿Qué escribo en el enlace?</h6>
         <p class="text-secondary mb-2">
-          Escribe la <strong>ruta interna</strong> de la página (empieza con <code>/</code>). Así funciona igual en tus pruebas (localhost)
-          y cuando la tienda esté publicada, porque no depende del dominio. También puedes copiar y pegar la dirección completa de la barra
-          del navegador (por ejemplo <code>http://localhost:5173/producto/12</code>): se convierte sola a <code>/producto/12</code>.
-          Una página externa sí debe llevar la dirección completa (<code>https://...</code>). Déjalo vacío si el banner no debe llevar a ningún lado.
+          El enlace es a dónde lleva el banner cuando alguien le da clic. Déjalo vacío si el banner solo es decorativo.
         </p>
+        <p class="text-secondary mb-2">
+          <strong>La forma más fácil (en la tienda publicada):</strong> abre en tu sitio en internet la página a la que quieres llevar
+          (un producto, una marca, una colección...), copia la dirección de la barra del navegador y pégala aquí. Por ejemplo,
+          <code>https://slam-shoes.onrender.com/producto/12</code> se guarda sola como <code>/producto/12</code>.
+        </p>
+        <p class="text-secondary mb-2">
+          <strong>Para páginas de esta tienda</strong> se guarda la <em>ruta interna</em> (empieza con <code>/</code>). Así el banner
+          sigue funcionando aunque cambie el dominio de la tienda y abre la página sin recargar el sitio. Los números son el ID
+          del producto, marca, jugador o colección (se ven al final de la dirección cuando entras a esa página).
+        </p>
+        <p class="text-secondary mb-2">
+          <strong>Para otra página de internet</strong> (Instagram, un torneo, una marca...) escribe la dirección completa con
+          <code>https://</code>; se abrirá en una pestaña nueva.
+        </p>
+        <p class="text-secondary mb-2">
+          Después de guardar, recarga el inicio de la tienda y prueba el banner. Si abre <em>"Not Found"</em> o el catálogo vacío,
+          revisa que el número exista (por ejemplo, que el producto no haya sido eliminado).
+        </p>
+        <p class="text-secondary mb-2">Ejemplos de rutas internas:</p>
         <ul class="text-secondary mb-0">
           <li v-for="e in ejemplos" :key="e.ruta"><code>{{ e.ruta }}</code> — {{ e.texto }}</li>
         </ul>
@@ -106,6 +122,7 @@
 </template>
 
 <script setup>
+import { API_BASE } from '@/config/api.js';
 import { ref, reactive, onMounted } from 'vue';
 import axios from 'axios';
 import NavbarPrincipal from '@/components/NavbarPrincipal.vue';
@@ -114,7 +131,7 @@ import ConfirmarAccion from '@/components/ConfirmarAccion.vue';
 import { limpiarCatalogos } from '@/utils/catalogos.js';
 import { normalizarEnlace, EJEMPLOS_ENLACE } from '@/utils/enlaces.js';
 
-const API = 'http://localhost:8080/api/admin/banners';
+const API = `${API_BASE}/api/admin/banners`;
 const ejemplos = EJEMPLOS_ENLACE;
 
 const banners = ref([]);
