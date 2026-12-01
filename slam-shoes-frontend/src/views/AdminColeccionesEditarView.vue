@@ -33,6 +33,7 @@
 </template>
 
 <script setup>
+import { API_BASE } from '@/config/api.js';
 import { ref, onMounted } from 'vue';
 import axios from 'axios';
 import { useRouter } from 'vue-router';
@@ -44,7 +45,7 @@ const cargando = ref(true);
 
 onMounted(async () => {
   try {
-    colecciones.value = (await axios.get('http://localhost:8080/api/admin/colecciones')).data;
+    colecciones.value = (await axios.get(`${API_BASE}/api/admin/colecciones`)).data;
   } catch (e) {
     alert('No se pudieron cargar las colecciones. Revisa que el backend esté activo.');
   } finally {

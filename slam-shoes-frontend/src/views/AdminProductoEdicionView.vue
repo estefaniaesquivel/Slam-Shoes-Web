@@ -28,6 +28,7 @@
 </template>
 
 <script setup>
+import { API_BASE } from '@/config/api.js';
 import { ref, onMounted } from 'vue';
 import axios from 'axios';
 import { useRoute, useRouter } from 'vue-router';
@@ -35,7 +36,7 @@ import NavbarPrincipal from '@/components/NavbarPrincipal.vue';
 import { limpiarCatalogos } from '@/utils/catalogos.js';
 import ProductoFormulario from '@/components/ProductoFormulario.vue';
 
-const API = 'http://localhost:8080/api/admin/productos';
+const API = `${API_BASE}/api/admin/productos`;
 const route = useRoute();
 const router = useRouter();
 

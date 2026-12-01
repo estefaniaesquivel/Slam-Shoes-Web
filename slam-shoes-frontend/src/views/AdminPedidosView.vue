@@ -25,6 +25,7 @@
 </template>
 
 <script setup>
+import { API_BASE } from '@/config/api.js';
 import { ref, computed, onMounted } from 'vue';
 import axios from 'axios';
 import NavbarPrincipal from '@/components/NavbarPrincipal.vue';
@@ -47,7 +48,7 @@ const botones = computed(() => [
 
 onMounted(async () => {
   try {
-    const { data } = await axios.get('http://localhost:8080/api/admin/pedidos/conteo');
+    const { data } = await axios.get(`${API_BASE}/api/admin/pedidos/conteo`);
     conteo.value = { enProceso: data.enProceso ?? 0, concretados: data.concretados ?? 0 };
   } catch (e) {
     error.value = e.response?.data?.error || 'No se pudo consultar el número de pedidos.';

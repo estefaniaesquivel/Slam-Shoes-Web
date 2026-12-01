@@ -16,6 +16,7 @@
 </template>
 
 <script setup>
+import { API_BASE } from '@/config/api.js';
 import { ref, onMounted } from 'vue';
 import axios from 'axios';
 import { useRoute, useRouter } from 'vue-router';
@@ -25,7 +26,7 @@ import { limpiarCatalogos } from '@/utils/catalogos.js';
 
 const route = useRoute();
 const router = useRouter();
-const API = 'http://localhost:8080/api/admin/colecciones';
+const API = `${API_BASE}/api/admin/colecciones`;
 
 const inicial = ref(null);
 const cargando = ref(true);

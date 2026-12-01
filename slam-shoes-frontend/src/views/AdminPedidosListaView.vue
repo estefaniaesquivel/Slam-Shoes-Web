@@ -83,13 +83,14 @@
 </template>
 
 <script setup>
+import { API_BASE } from '@/config/api.js';
 import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
 import NavbarPrincipal from '@/components/NavbarPrincipal.vue';
 import ConfirmarAccion from '@/components/ConfirmarAccion.vue';
 
-const API = 'http://localhost:8080/api/admin/pedidos';
+const API = `${API_BASE}/api/admin/pedidos`;
 const route = useRoute();
 
 const pedidos = ref([]);

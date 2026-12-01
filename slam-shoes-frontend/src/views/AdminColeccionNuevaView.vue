@@ -14,6 +14,7 @@
 </template>
 
 <script setup>
+import { API_BASE } from '@/config/api.js';
 import { ref } from 'vue';
 import axios from 'axios';
 import { useRouter } from 'vue-router';
@@ -27,7 +28,7 @@ const enviando = ref(false);
 async function crear(formulario) {
   enviando.value = true;
   try {
-    const res = await axios.post('http://localhost:8080/api/admin/colecciones', formulario);
+    const res = await axios.post(`${API_BASE}/api/admin/colecciones`, formulario);
     limpiarCatalogos();
     alert(`¡Colección "${res.data.nombre}" subida al catálogo!`);
     router.push('/admin/colecciones');
