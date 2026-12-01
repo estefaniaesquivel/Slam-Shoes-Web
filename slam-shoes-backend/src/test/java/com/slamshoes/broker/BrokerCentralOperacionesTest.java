@@ -7,7 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** Pruebas del cambio en {@link BrokerCentral}: un proveedor sin lista de operaciones no se pre-valida. 
- * El Act se propne con un proveedor llamado catalogo
+ * El Arrange se propne con un proveedor llamado catalogo
 */
 class BrokerCentralOperacionesTest {
     
@@ -30,7 +30,7 @@ class BrokerCentralOperacionesTest {
         };
     }
 
-    /**En el arrange se prepara con el metodo "procesar" en la clase original{@link BrokerCentral} 
+    /**En el Act se prepara con el metodo "procesar" en la clase original{@link BrokerCentral} 
      * que pide parámetros de {@link Solicitud} que pide una operacion igual a la que se declara en el 
      * registro en {@link RegistroServicios}, se pone a proposito una operacion desconocida para que se rechace
      * en este caso "otra"
