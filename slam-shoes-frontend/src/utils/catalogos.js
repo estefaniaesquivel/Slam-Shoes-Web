@@ -1,9 +1,10 @@
 import axios from 'axios';
+import { API_BASE } from '@/config/api.js';
 
 // Datos que casi no cambian (menús, marcas, colecciones...). Cada vista incluye su propio Navbar y
 // secciones, y antes cada una volvía a pedirlos al servidor en cada clic. Ahora se piden una vez,
 // se comparten entre todos los componentes y se renuevan solo cada VIGENCIA_MS.
-const API = 'http://localhost:8080/api';
+const API = `${API_BASE}/api`;
 const VIGENCIA_MS = 60000;
 const cache = {};
 

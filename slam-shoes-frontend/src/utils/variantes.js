@@ -1,5 +1,6 @@
 import { ref } from 'vue';
 import axios from 'axios';
+import { API_BASE } from '@/config/api.js';
 
 // Variantes (color + talla) con stock de todos los productos: { idProducto: [{ color, talla }] }
 // Alimenta los filtros de talla y color del catálogo.
@@ -10,7 +11,7 @@ let promesa = null;
 export function cargarVariantes() {
   if (!promesa) {
     promesa = axios
-      .get('http://localhost:8080/api/producto-tallas/resumen')
+      .get(`${API_BASE}/api/producto-tallas/resumen`)
       .then((r) => {
         const nuevo = {};
         r.data.forEach((v) => {
