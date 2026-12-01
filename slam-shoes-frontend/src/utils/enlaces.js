@@ -1,7 +1,7 @@
-// Enlaces de los banners: funcionan igual en pruebas (localhost) y desplegados, porque se guardan
+// Enlaces de los banners: funcionan igual en pruebas (localhost) y desplegados en Render, porque se guardan
 // como RUTAS INTERNAS del sitio ("/producto/12") y no como direcciones completas.
-// Si el administrador pega la dirección completa de la barra del navegador
-// (http://localhost:5173/producto/12) se convierte sola a "/producto/12".
+// Si el administrador pega la dirección completa de la barra del navegador (de localhost o del sitio publicado,
+// p. ej. https://slam-shoes.onrender.com/producto/12) se convierte sola a "/producto/12".
 export function normalizarEnlace(texto) {
   const t = String(texto ?? '').trim();
   if (!t) return '';

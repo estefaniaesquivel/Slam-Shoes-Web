@@ -90,7 +90,7 @@
           <!-- Otros modelos (estilo Way of Wade): tarjetas con imagen y nombre debajo, en una barra horizontal -->
           <div class="mb-4">
             <span class="text-light small text-uppercase fw-bold d-block mb-2">STYLE: {{ producto.nombre }}</span>
-            <div class="estilos-barra">
+            <div ref="barraEstilos" class="estilos-barra">
               <router-link
                 v-for="v in estilos" :key="v.idProducto"
                 :to="`/producto/${v.idProducto}`"
@@ -207,11 +207,22 @@ export default {
     // Solo se cobra el descuento si la oferta ya empezó (igual que en el servidor)
     const precioFinal = computed(() => (oferta.value && oferta.value.vigente ? oferta.value.precioConDescuento : producto.value?.precio));
     const variantes = ref([]); // tenis con el mismo modelo
-    const estilos = computed(() =>
-      variantes.value.length > 0
-        ? variantes.value
-        : producto.value ? [{ idProducto: producto.value.idProducto, nombre: producto.value.nombre, imagenUrl: producto.value.imagenUrl }] : []
-    );
+    // REFACTOR: Replace Temp with Query (orden del carrusel de estilos)
+    // RAZON: Antes la barra mostraba los tenis siempre en el mismo orden y, al elegir uno lejano, había que desplazarse
+    // para encontrarlo. Ahora el tenis que se está viendo va PRIMERO y los demás lo siguen en su orden original (los que
+    // estaban antes pasan al final), así que al seleccionar uno siempre aparece al inicio del carrusel.
+    // RESPONSABLE: Integrante 4 - Estefanía
+    const barraEstilos = ref(null);
+    const estilos = computed(() => {
+      if (variantes.value.length === 0) {
+        return producto.value ? [{ idProducto: producto.value.idProducto, nombre: producto.value.nombre, imagenUrl: producto.value.imagenUrl }] : [];
+      }
+      const lista = variantes.value;
+      const actual = producto.value ? lista.findIndex((v) => v.idProducto === producto.value.idProducto) : -1;
+      return actual > 0 ? [...lista.slice(actual), ...lista.slice(0, actual)] : lista;
+    });
+    // Al cambiar de tenis la barra vuelve al inicio para que el seleccionado quede a la vista
+    watch(estilos, () => { if (barraEstilos.value) barraEstilos.value.scrollLeft = 0; });
     const categoriaInfo = ref({});
     const galeriaImagenes = ref([]);
     const tallasDisponibles = ref([]);
@@ -376,6 +387,7 @@ export default {
       categoriaInfo,
       oferta,
       estilos,
+      barraEstilos,
       porcentajeTexto,
       fechaCorta,
       precioFinal,
@@ -477,7 +489,11 @@ export default {
   scrollbar-color: #6c757d transparent;
 }
 .estilo-card {
+  /* Tamaño idéntico para todas las tarjetas: ancho fijo; min-width:0 evita que un nombre largo ensanche la tarjeta */
   flex: 0 0 150px;
+  width: 150px;
+  min-width: 0;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
@@ -491,7 +507,7 @@ export default {
 .estilo-card:hover { border-color: #fff; color: #fff; }
 .estilo-activo { border-color: #fff; border-width: 2px; color: #fff; }
 .estilo-img { display: block; aspect-ratio: 1 / 1; background: #fff; border-radius: 0.2rem; overflow: hidden; }
-.estilo-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.estilo-img img { width: 100%; height: 100%; object-fit: contain; display: block; } /* contain: el tenis se ve completo, sin recortes */
 .estilo-nombre {
   font-size: 0.78rem;
   line-height: 1.2;
