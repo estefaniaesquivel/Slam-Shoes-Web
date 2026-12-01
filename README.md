@@ -33,7 +33,7 @@ Prototipo funcional de tienda web para el comercio de calzado deportivo orientad
 - **Esquivel Bacelis Estefanía**
 - **Morales Caro Axel Adolfo**
 
-**Profesor:** Juan Pablo Ucán Pech
+**Docente:** Daniel Fernando Baas Colonia
 
 ---
 
@@ -130,38 +130,77 @@ La aplicación tiene dos tipos de usuario: el **cliente**, que compra, y el **ad
 ---
 
 ## 4. Requisitos del Software
+Los requisitos provienen de la **Especificación de Requisitos de Software (ERS) del Equipo 4, versión 1.0** (formato IEEE 830, 16/11/2026): 32 requisitos funcionales (RF-01 a RF-32) y 23 requisitos no funcionales (RNF-01 a RNF-23). El detalle de cada uno, con su estado y casos de prueba, está en la [matriz de trazabilidad](docs/MATRIZ-TRAZABILIDAD-Y-PLAN-DE-PRUEBAS.md).
 
 ### 4.1 Requisitos Funcionales
-| ID | Requisito | ID | Requisito |
-| :--- | :--- | :--- | :--- |
-| **RF-01** | Registro de cliente | **RF-17** | Historial de pedidos |
-| **RF-02** | Inicio de sesión | **RF-18** | Alta de producto |
-| **RF-03** | Cierre de sesión | **RF-19** | Edición de producto |
-| **RF-04** | Control de acceso por rol | **RF-20** | Eliminación de producto |
-| **RF-05** | Perfil del cliente | **RF-21** | Gestión de banners |
-| **RF-06** | Consulta del catálogo | **RF-22** | Gestión de ofertas |
-| **RF-07** | Filtros por talla y color | **RF-23** | Gestión de novedades |
-| **RF-08** | Búsqueda | **RF-24** | Gestión de jugadores |
-| **RF-09** | Navegación por jugador, marca, colección y categoría | **RF-25** | Gestión de marcas |
-| **RF-10** | Detalle de producto | **RF-26** | Gestión de colecciones |
-| **RF-11** | Ofertas | **RF-27** | Pedidos en proceso |
-| **RF-12** | Novedades | **RF-28** | Marcar pedido concretado |
-| **RF-13** | Banners del inicio | **RF-29** | Eliminar pedido no concretado |
-| **RF-14** | Favoritos | **RF-30** | Pedidos concretados |
-| **RF-15** | Carrito por cliente | **RF-31** | Indicador de pendientes |
-| **RF-16** | Registro del encargo (pedido) | **RF-32** | Aviso de prototipo escolar (visible en todas las páginas) |
+| Módulo (ERS) | ID | Requisito |
+| :--- | :--- | :--- |
+| **Cuentas** (3.2.1) | RF-01 | Registro de cliente |
+| | RF-02 | Inicio de sesión |
+| | RF-03 | Cierre de sesión |
+| | RF-04 | Control de acceso por rol |
+| | RF-05 | Perfil del cliente |
+| **Catálogo** (3.2.1) | RF-06 | Consulta del catálogo |
+| | RF-07 | Filtros por talla y color |
+| | RF-08 | Búsqueda |
+| | RF-09 | Navegación por jugador, marca, colección y categoría |
+| | RF-10 | Detalle de producto |
+| | RF-11 | Ofertas |
+| | RF-12 | Novedades |
+| | RF-13 | Banners del inicio |
+| **Compra del cliente** (3.2.2) | RF-14 | Favoritos |
+| | RF-15 | Carrito por cliente |
+| | RF-16 | Registro del encargo |
+| | RF-17 | Historial de pedidos del cliente |
+| **Administración del catálogo** (3.2.3) | RF-18 | Alta de producto |
+| | RF-19 | Edición de producto |
+| | RF-20 | Eliminación de producto |
+| | RF-21 | Gestión de banners |
+| | RF-22 | Gestión de ofertas |
+| | RF-23 | Gestión de novedades |
+| | RF-24 | Gestión de jugadores |
+| | RF-25 | Gestión de marcas |
+| | RF-26 | Gestión de colecciones |
+| **Administración de pedidos** (3.2.3) | RF-27 | Pedidos en proceso |
+| | RF-28 | Marcar pedido como concretado |
+| | RF-29 | Eliminar pedido no concretado |
+| | RF-30 | Pedidos concretados |
+| | RF-31 | Indicador de pendientes |
+| **Transversales** (3.2.4) | RF-32 | Aviso de prototipo escolar (visible en todas las páginas) |
 
 ### 4.2 Requisitos No Funcionales
-| ID | Requisito | Categoría |
+| ID | Atributo | Requisito |
 | :--- | :--- | :--- |
-| **RNF-01** | La interfaz es responsiva (computadora, tableta y celular). | Usabilidad |
-| **RNF-02** | La navegación entre páginas no recarga el navegador (aplicación de una sola página). | Rendimiento |
-| **RNF-03** | FrontEnd y BackEnd están separados y solo se comunican por HTTP/JSON. | Arquitectura |
-| **RNF-04** | No se guardan contraseñas en texto plano ni datos de pago reales. | Seguridad |
-| **RNF-05** | Las credenciales de la base de datos y las llaves se configuran con variables de entorno o archivos ignorados por git; no se suben a GitHub. | Seguridad |
-| **RNF-06** | El código está versionado en GitHub, con carpetas separadas por capa. | Mantenibilidad |
-| **RNF-07** | La aplicación puede desplegarse en servicios gratuitos de la nube (Render + Supabase). | Despliegue |
-| **RNF-08** | La aplicación funciona en las versiones recientes de Chrome, Edge y Firefox. | Compatibilidad |
+| RNF-01 | Seguridad | Aviso legal: marcas, modelos e imágenes se usan solo con fines académicos, junto al aviso de prototipo |
+| RNF-02 | Seguridad | Contraseñas cifradas con BCrypt; ninguna respuesta de la API las incluye |
+| RNF-03 | Seguridad | El servidor asigna el rol: el registro público siempre crea clientes |
+| RNF-04 | Seguridad | El precio unitario y el total del pedido los calcula el servidor |
+| RNF-05 | Seguridad | Llaves de Supabase y contraseñas de la base de datos fuera del repositorio |
+| RNF-06 | Seguridad | Solo se aceptan imágenes `.webp` con las dimensiones de cada módulo |
+| RNF-07 | Portabilidad | El FrontEnd funciona en las dos últimas versiones de Chrome, Edge y Firefox |
+| RNF-08 | Portabilidad | El BackEnd compila y se ejecuta en Windows |
+| RNF-09 | Portabilidad | BackEnd y FrontEnd se compilan y arrancan con un solo comando (Maven / npm) |
+| RNF-10 | Mantenibilidad | Ningún controlador accede a un repositorio ni contiene reglas de negocio |
+| RNF-11 | Mantenibilidad | 100 % de las clases públicas y de los métodos públicos de servicios con Javadoc |
+| RNF-12 | Mantenibilidad | Cobertura de pruebas unitarias JUnit de la capa de servicio de al menos 60 % |
+| RNF-13 | Mantenibilidad | Al menos 90 % de los métodos con 30 líneas o menos y una sola responsabilidad |
+| RNF-14 | Fiabilidad | Si un proveedor del Broker falla, el cliente recibe un error controlado en menos de 10 s y los demás servicios siguen respondiendo |
+| RNF-15 | Fiabilidad | Registrar un encargo es todo o nada |
+| RNF-16 | Fiabilidad | Los datos persisten tras reiniciar el servicio desplegado en Render |
+| RNF-17 | Fiabilidad | La refactorización conserva el comportamiento (regresión de los requisitos esenciales) |
+| RNF-18 | Rendimiento | Carga inicial del catálogo en menos de 3 s (sin contar el arranque en frío) |
+| RNF-19 | Rendimiento | El 95 % de 100 peticiones a endpoints sencillos responde en menos de 1 s |
+| RNF-20 | Usabilidad | Un cliente nuevo puede registrarse y registrar un encargo sin ayuda |
+| RNF-21 | Usabilidad | Todas las pantallas se adaptan a celular (360 px) y escritorio (1920 px) |
+| RNF-22 | Usabilidad | Toda eliminación (producto, banner, oferta, jugador, marca, colección, pedido) pide confirmación |
+| RNF-23 | Usabilidad | Los mensajes de error están en español e indican qué dato corregir |
+
+### 4.3 Restricciones y requisitos futuros (ERS)
+- **No incluye:** pagos bancarios reales, envíos reales, aplicación móvil nativa.
+- **Seguridad:** el control de acceso por rol se gestiona en el FrontEnd; no hay tokens (JWT) en el servidor.
+- **Imágenes:** `.webp`, menos de 50 MB; 2000 × 2000 px (productos, marcas, colecciones) y 2400 × 800 px (banners y jugadores).
+- **Infraestructura gratuita:** Supabase suspende el proyecto tras 7 días de inactividad; Render duerme el servicio tras 15 minutos sin tráfico.
+- **Requisitos futuros (sin compromiso):** JWT en cookies HttpOnly, pasarela de pagos y logística reales, WhatsApp Business API, recuperación de contraseña y reseñas, despliegue distribuido de los proveedores del Broker.
 
 ---
 
@@ -442,7 +481,7 @@ Los casos de prueba de caja negra, con precondición, entrada, resultado esperad
 | **Proveedores del Broker como adaptadores delgados** | La lógica vive una sola vez en los servicios; el Broker solo enruta, monitorea y reintenta. |
 | **Enums (`EstadoPedido`, `RolUsuario`, `MetodoPago`) con convertidores** | Evitan textos sueltos; los valores guardados en la base de datos no cambian. |
 | **Contraseñas con BCrypt y registro público siempre con rol CLIENTE** | Nunca se guardan en texto plano y no se puede crear un administrador desde el formulario. |
-| **Credenciales fuera del repositorio** (archivo `application-secrets.properties` / variables de entorno) | Cumple RNF-05; el mismo código corre en local y en Render. |
+| **Credenciales fuera del repositorio** (archivo `application-secrets.properties` / variables de entorno) | Cumple RNF-05 (llaves fuera del repositorio); el mismo código corre en local y en Render. |
 | **URL del BackEnd en una sola constante** (`src/config/api.js`, variable `VITE_API_URL`) | El mismo FrontEnd funciona en local y en producción sin editar el código. |
 | **Supabase (PostgreSQL + Storage)** | Base relacional con integridad referencial y almacenamiento de imágenes gratuito en la nube. |
 | **SPA con Vue Router y Pinia** | Navegación sin recargas y estado compartido para sesión, carrito y favoritos. |
@@ -467,7 +506,7 @@ Como parte del proyecto, el BackEnd se refactorizó aplicando el catálogo de Ma
 
 ## 16. Matriz de trazabilidad y plan de pruebas de caja negra
 El documento [`docs/MATRIZ-TRAZABILIDAD-Y-PLAN-DE-PRUEBAS.md`](docs/MATRIZ-TRAZABILIDAD-Y-PLAN-DE-PRUEBAS.md) contiene:
-- **Matriz de trazabilidad:** cada RF-01…RF-32 y RNF-01…RNF-08 con sus clases, métodos o archivos, casos de prueba y estado (Cumplido / Parcial / No cumplido, con la explicación).
+- **Matriz de trazabilidad:** cada RF-01…RF-32 y RNF-01…RNF-23 con sus clases, métodos o archivos, casos de prueba y estado (Cumplido / Parcial / No cumplido, con la explicación).
 - **Plan de pruebas de caja negra:** casos normales, límite y de error (`CP-XX`) con precondición, entrada, resultado esperado, resultado obtenido, estado, fecha de ejecución y versión probada.
 
 ---
