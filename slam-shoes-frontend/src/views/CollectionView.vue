@@ -40,6 +40,7 @@
 </template>
 
 <script>
+import { API_BASE } from '@/config/api.js';
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
@@ -68,8 +69,8 @@ export default {
 
       try {
         const [resColeccion, resProductos] = await Promise.all([
-          axios.get(`http://localhost:8080/api/colecciones/${id}`),
-          axios.get(`http://localhost:8080/api/colecciones/${id}/productos`)
+          axios.get(`${API_BASE}/api/colecciones/${id}`),
+          axios.get(`${API_BASE}/api/colecciones/${id}/productos`)
         ]);
 
         // Si el usuario ya cambió de colección mientras cargaba, se descarta esta respuesta

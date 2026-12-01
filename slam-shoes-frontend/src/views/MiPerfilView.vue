@@ -49,6 +49,7 @@
 </template>
 
 <script setup>
+import { API_BASE } from '@/config/api.js';
 import { ref, onMounted } from 'vue';
 import axios from 'axios';
 import { useRouter } from 'vue-router';
@@ -71,7 +72,7 @@ onMounted(async () => {
     return;
   }
   try {
-    const res = await axios.get(`http://localhost:8080/api/perfiles/usuario/${usuario.idUsuario}`);
+    const res = await axios.get(`${API_BASE}/api/perfiles/usuario/${usuario.idUsuario}`);
     perfil.value = {
       direccion: res.data.direccion || '',
       metodoPago: res.data.metodoPago || '',
@@ -87,7 +88,7 @@ onMounted(async () => {
 async function guardar() {
   guardando.value = true;
   try {
-    await axios.put(`http://localhost:8080/api/perfiles/usuario/${usuario.idUsuario}`, perfil.value);
+    await axios.put(`${API_BASE}/api/perfiles/usuario/${usuario.idUsuario}`, perfil.value);
     alert('Tu perfil se guardó correctamente.');
     router.push('/profile');
   } catch (e) {

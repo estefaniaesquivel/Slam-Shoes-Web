@@ -40,6 +40,7 @@
 </template>
 
 <script>
+import { API_BASE } from '@/config/api.js';
 import { ref, computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
@@ -69,7 +70,7 @@ export default {
       productos.value = [];
       coleccion.value = { nombre: 'Ver todo' };
       try {
-        const res = await axios.get('http://localhost:8080/api/productos');
+        const res = await axios.get(`${API_BASE}/api/productos`);
         if (route.fullPath !== ruta) return;
         productos.value = res.data.filter((p) => p.activo !== false);
       } catch (error) {
@@ -84,7 +85,7 @@ export default {
 
     const cargarColeccion = async (id) => {
       const ruta = route.fullPath;
-      const base = `http://localhost:8080/api/${tipo.value === 'marca' ? 'marcas' : 'categorias'}`;
+      const base = `${API_BASE}/api/${tipo.value === 'marca' ? 'marcas' : 'categorias'}`;
       cargando.value = true;
       coleccion.value = null;
       productos.value = [];

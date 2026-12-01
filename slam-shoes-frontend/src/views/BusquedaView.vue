@@ -24,6 +24,7 @@
 </template>
 
 <script setup>
+import { API_BASE } from '@/config/api.js';
 import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
@@ -44,7 +45,7 @@ const resultados = computed(() =>
 
 onMounted(async () => {
   try {
-    productos.value = (await axios.get('http://localhost:8080/api/productos')).data;
+    productos.value = (await axios.get(`${API_BASE}/api/productos`)).data;
   } catch (error) {
     console.error('Error al buscar productos:', error);
   } finally {

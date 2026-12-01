@@ -14,6 +14,7 @@
 </template>
 
 <script setup>
+import { API_BASE } from '@/config/api.js';
 import { ref } from 'vue';
 import axios from 'axios';
 import { useRouter } from 'vue-router';
@@ -27,7 +28,7 @@ const enviando = ref(false);
 async function crear(formulario) {
   enviando.value = true;
   try {
-    const res = await axios.post('http://localhost:8080/api/admin/productos', formulario);
+    const res = await axios.post(`${API_BASE}/api/admin/productos`, formulario);
     alert(`¡Producto añadido al catálogo! (id ${res.data.idProducto})`);
     router.push('/admin/productos');
   } catch (e) {

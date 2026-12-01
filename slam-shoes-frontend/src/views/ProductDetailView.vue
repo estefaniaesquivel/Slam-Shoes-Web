@@ -182,6 +182,7 @@
 </template>
 
 <script>
+import { API_BASE } from '@/config/api.js';
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
@@ -327,7 +328,7 @@ export default {
       }
 
       try {
-        const resCarrito = await axios.get(`http://localhost:8080/api/carrito/usuario/${idUsuario}`);
+        const resCarrito = await axios.get(`${API_BASE}/api/carrito/usuario/${idUsuario}`);
         const idCarrito = resCarrito.data.idCarrito;
 
         let carrito = JSON.parse(localStorage.getItem('slam_shoes_cart')) || [];
@@ -356,7 +357,7 @@ export default {
           cantidad: item.cantidad
         }));
 
-        await axios.post(`http://localhost:8080/api/carrito/${idCarrito}/sincronizar`, itemsParaBD);
+        await axios.post(`${API_BASE}/api/carrito/${idCarrito}/sincronizar`, itemsParaBD);
 
         window.dispatchEvent(new Event('storage'));
         alert(`¡"${producto.value.nombre}" se añadió a tu carrito con éxito!`);
