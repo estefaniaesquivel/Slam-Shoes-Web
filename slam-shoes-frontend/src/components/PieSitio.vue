@@ -1,5 +1,5 @@
 <template>
-  <!-- Pie de página (estilo Way of Wade): marca, enlaces por columna y aviso de prototipo escolar -->
+  <!-- Pie de página: marca, enlaces por columna y aviso de prototipo escolar -->
   <footer class="pie-sitio w-100 mt-5">
     <div class="container-fluid px-4 pt-5 pb-4">
       <div class="row g-4">
@@ -35,8 +35,8 @@
         <div class="col-12 col-md-6 col-lg-4">
           <h6 class="pie-titulo">Aviso de prototipo escolar</h6>
           <p class="pie-texto mb-0">
-            Slam Shoes es un prototipo académico de la UADY, sin fines comerciales. Los productos, pagos y envíos
-            son simulados y las marcas e imágenes pertenecen a sus propietarios.
+            Slam Shoes es un prototipo escolar de estudiantes de la UADY, sin fines comerciales ni carácter oficial.
+            Los productos, pagos y envíos son simulados y las marcas e imágenes pertenecen a sus propietarios.
           </p>
         </div>
       </div>
@@ -45,7 +45,7 @@
     <div class="pie-inferior">
       <div class="container-fluid px-4 py-3 d-flex flex-wrap justify-content-between gap-2">
         <span>Copyright © 2026 Slam Shoes. Prototipo escolar sin fines comerciales.</span>
-        <span>Universidad Autónoma de Yucatán</span>
+        <span>Proyecto de estudiantes · Facultad de Matemáticas, UADY</span>
       </div>
     </div>
   </footer>

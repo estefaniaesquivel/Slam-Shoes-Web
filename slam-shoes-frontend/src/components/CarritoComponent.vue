@@ -58,6 +58,7 @@
 </template>
 
 <script>
+import { API_BASE } from '@/config/api.js';
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { verificarSesionYAccionar } from '@/utils/auth.js';
@@ -76,7 +77,7 @@ export default {
       const idUsuario = usuarioActivo.idUsuario || usuarioActivo.id || usuarioActivo.id_usuario;
 
       try {
-        const resCarrito = await axios.get(`http://localhost:8080/api/carrito/usuario/${idUsuario}`);
+        const resCarrito = await axios.get(`${API_BASE}/api/carrito/usuario/${idUsuario}`);
         const idCarrito = resCarrito.data.idCarrito;
 
         // Mapeamos los elementos actuales del carrito local
@@ -87,7 +88,7 @@ export default {
         }));
 
         // Enviamos la lista completa al endpoint de sincronización/reemplazo total
-        await axios.post(`http://localhost:8080/api/carrito/${idCarrito}/sincronizar`, itemsParaBD);
+        await axios.post(`${API_BASE}/api/carrito/${idCarrito}/sincronizar`, itemsParaBD);
       } catch (e) {
         console.error("Error al sincronizar el carrito con el backend:", e);
       }

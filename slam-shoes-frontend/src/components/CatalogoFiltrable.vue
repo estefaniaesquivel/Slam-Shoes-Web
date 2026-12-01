@@ -7,9 +7,14 @@
         <span v-if="totalFiltros" class="badge bg-danger ms-1">{{ totalFiltros }}</span>
       </button>
 
-      <!-- Conteo junto al botón de filtros: tenis con existencia (stock) que se están mostrando -->
+      <!-- Conteo junto al botón de filtros: SIEMPRE coincide con las tarjetas que se ven en la rejilla.
+           Si alguno está agotado se aclara cuántos tienen existencia (antes solo se mostraba ese número y
+           parecía que faltaban tenis: 100 tarjetas y "98 en existencia"). -->
       <span class="text-light small conteo-existencia">
-        <strong>{{ enExistencia }}</strong> tenis en existencia
+        <strong>{{ filtrados.length }}</strong> tenis
+        <span v-if="agotados > 0" class="text-secondary">
+          · {{ enExistencia }} en existencia · {{ agotados }} {{ agotados === 1 ? 'agotado' : 'agotados' }}
+        </span>
       </span>
 
       <div v-if="buscador" class="input-group buscador">
@@ -83,10 +88,16 @@ const filtrados = computed(() => {
   );
 });
 
-// Con las variantes cargadas se cuentan solo los tenis que tienen alguna talla con stock
+// REFACTOR: Replace Temp with Query (el conteo ya no contradice a la rejilla)
+// RAZON: Antes el contador mostraba solo los tenis con alguna talla con stock ("98 tenis en existencia") mientras la
+// rejilla dibujaba los 100 productos activos, así que parecía que dos tenis no se contaban. Ahora el número principal es
+// filtrados.length (lo que realmente se ve) y, aparte, se aclara cuántos tienen existencia y cuántos están agotados.
+// RESPONSABLE: Integrante 4 - Estefanía
+// Con las variantes cargadas se cuentan los tenis que tienen alguna talla con stock; mientras llegan, se asume que todos.
 const enExistencia = computed(() =>
   variantesCargadas.value ? filtrados.value.filter((p) => variantesDe(p.idProducto).length > 0).length : filtrados.value.length
 );
+const agotados = computed(() => filtrados.value.length - enExistencia.value);
 
 function limpiar(tambienTexto = false) {
   tallasSel.value = [];
