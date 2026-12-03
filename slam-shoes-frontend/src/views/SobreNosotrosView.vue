@@ -7,7 +7,7 @@
       <p class="lead text-light">
         Slam Shoes es una plataforma web de calzado deportivo de baloncesto desarrollada como un prototipo académico
         por estudiantes de la Licenciatura en Ingeniería en Software de la Facultad de Matemáticas de la Universidad
-        Autónoma de Yucatán (UADY), para la asignatura Desarrollo de Aplicaciones Web. Nuestro objetivo es demostrar la
+        Autónoma de Yucatán (UADY), para la asignatura Construcción de Software. Nuestro objetivo es demostrar la
         implementación de una arquitectura distribuida moderna (FrontEnd, BackEnd, Broker de servicios y base de datos en
         la nube), combinando una experiencia de navegación intuitiva con un sistema de gestión de catálogo y pedidos.
       </p>
