@@ -83,15 +83,15 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
-			<!-- Documentación Javadoc: "mvn javadoc:javadoc" genera el HTML directamente en ../doc/javadoc
-			     (carpeta doc de la raíz del repositorio). doclint=none evita que un comentario con HTML
+			<!-- Documentación Javadoc: "mvn javadoc:javadoc" genera el HTML directamente en ../docs/javadoc
+			     (carpeta docs de la raíz del repositorio). doclint=none evita que un comentario con HTML
 			     imperfecto detenga la generación. -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-javadoc-plugin</artifactId>
 				<version>3.11.2</version>
 				<configuration>
-					<reportOutputDirectory>${project.basedir}/../doc</reportOutputDirectory>
+					<reportOutputDirectory>${project.basedir}/../docs</reportOutputDirectory>
 					<destDir>javadoc</destDir>
 					<doclint>none</doclint>
 					<encoding>UTF-8</encoding>

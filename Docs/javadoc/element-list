@@ -1,0 +1,13 @@
+com.slamshoes
+com.slamshoes.broker
+com.slamshoes.broker.http
+com.slamshoes.config
+com.slamshoes.controller
+com.slamshoes.dto
+com.slamshoes.exception
+com.slamshoes.model
+com.slamshoes.model.enums
+com.slamshoes.proveedores
+com.slamshoes.providers
+com.slamshoes.repository
+com.slamshoes.service

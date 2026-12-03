@@ -39,9 +39,16 @@
         </div>
 
         <div v-else class="row g-4">
-          <div v-for="p in filtrados" :key="p.idProducto" class="col-6" :class="abierto && filtros ? 'col-md-4 col-xl-3' : 'col-md-3'">
+          <div v-for="p in visibles" :key="p.idProducto" class="col-6" :class="abierto && filtros ? 'col-md-4 col-xl-3' : 'col-md-3'">
             <ProductoCardCatalogo :producto="p" :subtitulo="p.subtitulo || ''" />
           </div>
+        </div>
+
+        <!-- Paginación "Ver más": se muestran por tandas para que la página cargue rápido con 100 tenis -->
+        <div v-if="filtrados.length > visibles.length" class="text-center mt-4">
+          <button type="button" class="btn btn-outline-light px-4" @click="mostrarMas">
+            Ver más <span class="text-secondary">({{ visibles.length }} de {{ filtrados.length }})</span>
+          </button>
         </div>
       </div>
     </div>
@@ -49,7 +56,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import PanelFiltros from '@/components/PanelFiltros.vue';
 import ProductoCardCatalogo from '@/components/ProductoCardCatalogo.vue';
 import { cargarVariantes, variantesDe, variantesCargadas } from '@/utils/variantes.js';
@@ -59,7 +66,9 @@ const props = defineProps({
   productos: { type: Array, default: () => [] },
   buscador: { type: Boolean, default: true },
   filtros: { type: Boolean, default: true },
-  vacio: { type: String, default: 'Aún no hay tenis registrados aquí.' }
+  vacio: { type: String, default: 'Aún no hay tenis registrados aquí.' },
+  // Tenis que se muestran por tanda; el botón "Ver más" agrega otra tanda
+  porTanda: { type: Number, default: 12 }
 });
 
 const texto = ref('');
@@ -87,6 +96,12 @@ const filtrados = computed(() => {
     coincideTexto(p, texto.value) && (!aplicarVariantes || coincideVariante(p))
   );
 });
+
+const limite = ref(props.porTanda);
+const visibles = computed(() => filtrados.value.slice(0, limite.value));
+const mostrarMas = () => { limite.value += props.porTanda; };
+// Al cambiar búsqueda o filtros se vuelve a la primera tanda
+watch([texto, tallasSel, coloresSel], () => { limite.value = props.porTanda; });
 
 // REFACTOR: Replace Temp with Query (el conteo ya no contradice a la rejilla)
 // RAZON: Antes el contador mostraba solo los tenis con alguna talla con stock ("98 tenis en existencia") mientras la

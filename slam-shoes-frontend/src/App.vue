@@ -3,14 +3,17 @@
   <router-view />
   <!-- Pie de página compartido por todas las vistas (incluye el aviso de prototipo escolar) -->
   <PieSitio />
+  <!-- Botón flotante para volver al inicio de la página -->
+  <BotonSubir />
 </template>
 
 <script>
 import PieSitio from '@/components/PieSitio.vue';
+import BotonSubir from '@/components/BotonSubir.vue';
 
 export default {
   name: 'App',
-  components: { PieSitio }
+  components: { PieSitio, BotonSubir }
 }
 </script>
 
