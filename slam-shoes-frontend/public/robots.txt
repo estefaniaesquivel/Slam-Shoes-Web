@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /mi-perfil
+Disallow: /mis-pedidos
+Disallow: /favoritos
+Disallow: /login
+
+Sitemap: https://slam-shoes.onrender.com/sitemap.xml
