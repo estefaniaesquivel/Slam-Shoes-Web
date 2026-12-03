@@ -1,6 +1,7 @@
 <template>
-  <!-- Carrusel principal. Orden de prioridad: tabla banners > banner_url de colecciones > banners fijos -->
-  <div id="primerCarrusel" class="carousel slide my-4 container-fluid px-4" data-bs-ride="carousel" data-bs-interval="3000">
+  <!-- Carrusel principal. Orden de prioridad: tabla banners > banner_url de colecciones. Sin datos (o con el BackEnd
+       apagado) no se dibuja nada: ya no hay imágenes fijas de respaldo. -->
+  <div v-if="slides.length > 0" id="primerCarrusel" class="carousel slide my-4 container-fluid px-4" data-bs-ride="carousel" data-bs-interval="3000">
     <div class="carousel-inner">
       <div v-for="(b, i) in slides" :key="b.clave" class="carousel-item" :class="{ active: i === 0 }">
         <component :is="b.enlace ? (b.interno ? 'router-link' : 'a') : 'div'" v-bind="atributosEnlace(b)">
@@ -56,10 +57,7 @@ export default {
           interno: true
         }));
       }
-      return [
-        { clave: 'f1', imagen: '/Nike JA 3.png', titulo: 'Nike JA 3 - Cobalt Bliss', enlace: null, interno: false },
-        { clave: 'f2', imagen: '/promo-halloween.png', titulo: 'Promoción Halloween', enlace: null, interno: false }
-      ];
+      return [];
     });
 
     const atributosEnlace = (b) => {
