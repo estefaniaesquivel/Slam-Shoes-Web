@@ -9,21 +9,6 @@
 **Asignatura:** Construcción de Software · **Proyecto final, Entrega 3** · **Versión:** v1.0  
 Prototipo funcional de tienda web para el comercio de calzado deportivo orientado al básquetbol.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/versi%C3%B3n-v1.0-b91c1c?style=for-the-badge" alt="v1.0"/>
-  <img src="https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 17"/>
-  <img src="https://img.shields.io/badge/Spring_Boot-4.1.1-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white" alt="Spring Boot"/>
-  <img src="https://img.shields.io/badge/Vue.js-3-35495E?style=for-the-badge&logo=vue.js&logoColor=4FC08D" alt="Vue 3"/>
-  <img src="https://img.shields.io/badge/PostgreSQL-Supabase-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL"/>
-  <img src="https://img.shields.io/badge/Render-Desplegado-46E3B7?style=for-the-badge&logo=render&logoColor=white" alt="Render"/>
-</p>
-
-<p align="center">
-  <a href="https://slam-shoes.onrender.com"><strong>🌐 Ver la tienda en línea</strong></a> ·
-  <a href="docs/javadoc/index.html"><strong>📘 Javadoc</strong></a> ·
-  <a href="docs/MATRIZ-TRAZABILIDAD-Y-PLAN-DE-PRUEBAS.md"><strong>🧪 Matriz y plan de pruebas</strong></a>
-</p>
-
 ---
 
 ## Integrantes del Equipo de Construcción de Software
@@ -37,26 +22,29 @@ Prototipo funcional de tienda web para el comercio de calzado deportivo orientad
 
 ---
 
-## Acceso rápido
+## Enlaces de la entrega
 
-| Qué | Dónde |
+| Elemento | Enlace |
 | :--- | :--- |
-| 🛍️ **Tienda (FrontEnd)** | <https://slam-shoes.onrender.com> |
-| ⚙️ **API (BackEnd)** | <https://slam-shoes-backend.onrender.com> (prueba: [`/api/productos`](https://slam-shoes-backend.onrender.com/api/productos)) |
-| 📘 **Javadoc (HTML)** | [`docs/javadoc/index.html`](docs/javadoc/index.html) |
-| 🧪 **Matriz de trazabilidad y plan de pruebas** | [`docs/MATRIZ-TRAZABILIDAD-Y-PLAN-DE-PRUEBAS.md`](docs/MATRIZ-TRAZABILIDAD-Y-PLAN-DE-PRUEBAS.md) |
-| 🚀 **Guía de despliegue en Render** | [`docs/GUIA-DESPLIEGUE-RENDER.md`](docs/GUIA-DESPLIEGUE-RENDER.md) |
-| 🏷️ **Versión entregada** | etiqueta `v1.0` de este repositorio |
+| Página web (FrontEnd) | <https://slam-shoes.onrender.com> |
+| API (BackEnd) | <https://slam-shoes-backend.onrender.com> |
+| Repositorio | <https://github.com/estefaniaesquivel/Slam-Shoes-Web> |
+| Documento de la Entrega 3 (matriz de trazabilidad y plan de pruebas de caja negra) | [`Docs/Equipo4_ProyectoFinal.pdf`](Docs/Equipo4_ProyectoFinal.pdf) |
+| Javadoc (HTML) | [`Docs/javadoc/index.html`](Docs/javadoc/index.html) |
+| Diagrama de clases | [`Docs/DiagramaClases_Equipo4.pdf`](Docs/DiagramaClases_Equipo4.pdf) |
+| Diagrama principal | [`Docs/DiagramaPrincipalSVG.svg`](Docs/DiagramaPrincipalSVG.svg) |
+| Versión entregada | Etiqueta `v1.0` del repositorio |
 
-> ⏱️ **Primera visita:** el sitio está en el plan gratuito de Render; si nadie lo ha usado en ~15 minutos, el BackEnd tarda cerca de **1 minuto** en despertar. Espera a que cargue el catálogo y recarga una vez.
+Nota: el sitio utiliza el plan gratuito de Render. Si no ha recibido visitas en aproximadamente 15 minutos, el BackEnd tarda cerca de un minuto en reactivarse; se debe esperar a que cargue el catálogo y recargar una vez.
 
 ### Cuentas de prueba
-| Rol | Correo | Contraseña | Qué se puede probar |
-| :--- | :--- | :--- | :--- |
-| Cliente | ⚠️ _COMPLETAR_ | ⚠️ _COMPLETAR_ | Catálogo, favoritos, carrito, perfil y pedidos |
-| Administrador | ⚠️ _COMPLETAR_ | ⚠️ _COMPLETAR_ | Todo lo anterior y el panel `/admin` (productos, banners, pedidos, Broker...) |
 
-También puedes crear un cliente nuevo desde **Registro** (usa datos ficticios; la contraseña mínima es de 6 caracteres).
+| Rol | Correo | Contraseña |
+| :--- | :--- | :--- |
+| Cliente | a21200707@alumnos.uady.mx | Shaina012 |
+| Administrador | a21201099@alumnos.uady.mx | Holiwis123 |
+
+También es posible crear un cliente nuevo desde la opción Registro (la contraseña debe tener al menos 6 caracteres).
 
 ---
 
@@ -69,18 +57,16 @@ También puedes crear un cliente nuevo desde **Registro** (usa datos ficticios; 
 6. [Estructura del repositorio](#6-estructura-del-repositorio)
 7. [Base de datos](#7-base-de-datos)
 8. [API REST y manejo de errores](#8-api-rest)
-9. [Broker de servicios (HTTP)](#9-broker-de-servicios-http)
+9. [Broker de servicios](#9-broker-de-servicios-http)
 10. [Tecnologías utilizadas](#10-tecnologías-utilizadas-y-escalabilidad)
 11. [Instalación, compilación y ejecución](#11-instalación-compilación-y-ejecución)
 12. [Pruebas](#12-pruebas)
 13. [Documentación del código](#13-documentación-del-código)
 14. [Decisiones técnicas](#14-decisiones-técnicas-principales)
-15. [Refactorización](#15-refactorización)
-16. [Matriz de trazabilidad y plan de pruebas (Entrega 3)](#16-matriz-de-trazabilidad-y-plan-de-pruebas-de-caja-negra)
-17. [Despliegue en Render](#17-despliegue-en-render)
-18. [Control de versiones y versión v1.0](#18-control-de-versiones-y-versión-v10)
-19. [Alcance y limitaciones](#19-alcance-y-limitaciones)
-20. [Aviso legal](#20-aviso-legal)
+15. [Matriz de trazabilidad y plan de pruebas](#15-matriz-de-trazabilidad-y-plan-de-pruebas-de-caja-negra)
+16. [Control de versiones](#16-control-de-versiones-y-versión-v10)
+17. [Alcance y limitaciones](#17-alcance-y-limitaciones)
+18. [Aviso legal](#18-aviso-legal)
 
 ---
 
@@ -130,7 +116,7 @@ La aplicación tiene dos tipos de usuario: el **cliente**, que compra, y el **ad
 ---
 
 ## 4. Requisitos del Software
-Los requisitos provienen de la **Especificación de Requisitos de Software (ERS) del Equipo 4, versión 1.0** (formato IEEE 830, 16/11/2026): 32 requisitos funcionales (RF-01 a RF-32) y 23 requisitos no funcionales (RNF-01 a RNF-23). El detalle de cada uno, con su estado y casos de prueba, está en la [matriz de trazabilidad](docs/MATRIZ-TRAZABILIDAD-Y-PLAN-DE-PRUEBAS.md).
+Los requisitos provienen de la **Especificación de Requisitos de Software (ERS) del Equipo 4, versión 1.0** (formato IEEE 830, 16/11/2026): 32 requisitos funcionales (RF-01 a RF-32) y 23 requisitos no funcionales (RNF-01 a RNF-23). La relación de cada requisito con el código y sus casos de prueba está en el [documento de la Entrega 3](Docs/Equipo4_ProyectoFinal.pdf) (matriz de trazabilidad y plan de pruebas de caja negra).
 
 ### 4.1 Requisitos Funcionales
 | Módulo (ERS) | ID | Requisito |
@@ -228,8 +214,11 @@ Los requisitos provienen de la **Especificación de Requisitos de Software (ERS)
 Slam-Shoes-Web/
 ├── README.md
 ├── logo-slamshoes.png
-├── docs/                      Documentación: Javadoc (docs/javadoc/index.html), diagramas, matriz de trazabilidad,
-│                              plan de pruebas de caja negra y guía de despliegue en Render
+├── Docs/                      Documentación del proyecto
+│   ├── javadoc/               Javadoc del BackEnd en HTML (index.html)
+│   ├── Equipo4_ProyectoFinal.pdf   Entrega 3: matriz de trazabilidad y plan de pruebas de caja negra
+│   ├── DiagramaClases_Equipo4.pdf
+│   └── DiagramaPrincipalSVG.svg
 ├── slam-shoes-backend/        API REST (Spring Boot, Maven)
 │   ├── Dockerfile             Imagen para desplegar en Render
 │   ├── pom.xml
@@ -294,8 +283,8 @@ La base de datos es relacional (PostgreSQL) y está alojada en Supabase. Tiene *
 | producto_tallas → pedido_detalle / carrito_detalle | 1 a N | Una variante puede aparecer en muchos renglones. |
 
 ### 7.3 Diagramas
-- Diagrama de clases: [`docs/DiagramaClases_Equipo4.pdf`](docs/DiagramaClases_Equipo4.pdf)
-- Diagrama principal: [`docs/DiagramaPrincipalSVG.svg`](docs/DiagramaPrincipalSVG.svg)
+- Diagrama de clases: [`Docs/DiagramaClases_Equipo4.pdf`](Docs/DiagramaClases_Equipo4.pdf)
+- Diagrama principal: [`Docs/DiagramaPrincipalSVG.svg`](Docs/DiagramaPrincipalSVG.svg)
 
 ---
 
@@ -371,7 +360,18 @@ Para el servidor se eligió **Java 17 con Spring Boot**, una decisión fundament
 
 ## 11. Instalación, compilación y ejecución
 
-Hay dos formas de usar el proyecto. **La más simple no requiere instalar nada**: abrir <https://slam-shoes.onrender.com>.
+El proyecto puede utilizarse desplegado en la nube (no requiere instalación) o en una computadora local.
+
+### 11.0 Ejecución del sistema desplegado (Render)
+1. Abrir <https://slam-shoes.onrender.com> en Chrome, Edge o Firefox.
+2. Si el sitio estuvo inactivo, esperar cerca de un minuto a que el BackEnd se reactive; cuando aparezca el catálogo, recargar una vez.
+3. Opcionalmente, comprobar el BackEnd en <https://slam-shoes-backend.onrender.com/api/broker/health> (responde un JSON) y en <https://slam-shoes-backend.onrender.com/api/productos> (lista de tenis).
+4. Iniciar sesión con alguna de las [cuentas de prueba](#cuentas-de-prueba) o crear un cliente desde Registro. El administrador accede al panel en `/admin`.
+
+No se requiere instalar ni configurar nada: las credenciales de la base de datos y de Supabase están en las variables de entorno del servicio en Render.
+
+### Ejecución en local (localhost)
+Seguir las secciones 11.1 a 11.6: clonar el repositorio, crear el archivo de secretos, arrancar el BackEnd (`http://localhost:8080`) y el FrontEnd (`http://localhost:5173`) en dos terminales.
 
 ### 11.1 Requisitos para ejecutarlo en tu computadora
 | Herramienta | Versión | Comprobar con |
@@ -453,7 +453,7 @@ No necesitan base de datos ni credenciales (usan simulaciones), con una excepci�
 | Arranque de la aplicación | `SlamShoesBackendApplicationTests` | 1 |
 
 ### 12.2 Pruebas de caja negra (funcionales)
-Los casos de prueba de caja negra, con precondición, entrada, resultado esperado, resultado obtenido, fecha de ejecución y versión probada, están en el [plan de pruebas](docs/MATRIZ-TRAZABILIDAD-Y-PLAN-DE-PRUEBAS.md). Se ejecutan sobre la tienda en línea o en local siguiendo la sección 11.
+Los casos de prueba de caja negra, con precondición, entrada, resultado esperado, resultado obtenido, fecha de ejecución y versión probada, están en el [documento de la Entrega 3](Docs/Equipo4_ProyectoFinal.pdf). Se ejecutan sobre la tienda en línea o en local siguiendo la sección 11.
 
 ### 12.3 Verificación del FrontEnd
 `npm run build` debe terminar sin errores (compila todas las vistas y componentes).
@@ -461,13 +461,12 @@ Los casos de prueba de caja negra, con precondición, entrada, resultado esperad
 ---
 
 ## 13. Documentación del código
-- **Javadoc:** todas las clases y métodos públicos del BackEnd están documentados. El HTML generado está en [`docs/javadoc/index.html`](docs/javadoc/index.html) (se abre con doble clic). Para regenerarlo:
+- **Javadoc:** todas las clases y métodos públicos del BackEnd están documentados. El HTML generado está en [`Docs/javadoc/index.html`](Docs/javadoc/index.html) (se abre con doble clic). Para regenerarlo:
   ```bash
   cd slam-shoes-backend
-  ./mvnw javadoc:javadoc        # Windows: .\mvnw.cmd javadoc:javadoc  (escribe en ../docs/javadoc)
+  ./mvnw javadoc:javadoc        # Windows: .\mvnw.cmd javadoc:javadoc  (genera el HTML en la carpeta de documentación de la raíz del repositorio)
   ```
 - **Comentarios:** solo en la lógica no evidente (reglas de negocio, validaciones, decisiones de diseño); no se comenta lo obvio ni se deja código comentado.
-- **Estándar de refactorización:** cada cambio de diseño lleva un comentario con el formato `REFACTOR: <técnica de Fowler>` y `RAZON: <cómo era antes y cómo es ahora>`.
 - **Convenciones:** nombres de clases en `PascalCase`, métodos y variables en `camelCase`, paquetes por capa (`controller`, `service`, `repository`, `model`, `dto`, `exception`).
 
 ---
@@ -488,55 +487,28 @@ Los casos de prueba de caja negra, con precondición, entrada, resultado esperad
 
 ---
 
-## 15. Refactorización
-Como parte del proyecto, el BackEnd se refactorizó aplicando el catálogo de Martin Fowler. Las técnicas más usadas:
+---
 
-| Técnica | Ejemplo en el proyecto |
-| :--- | :--- |
-| Extract Interface / Extract Class | `IUsuarioService`, `IPedidoService`, `ICarritoService`, `ICatalogoService`...; DTOs tipados (`UsuarioPublicoDTO`, `PedidoClienteDTO`). |
-| Move Method / Hide Delegate / Remove Middle Man | Los controladores ya no tienen repositorios ni conocen el Broker: delegan en servicios. |
-| Replace Error Code with Exception | `ValidacionException`, `RecursoNoEncontradoException`, `CorreoYaRegistradoException`... traducidas por `GlobalExceptionHandler`. |
-| Replace Type Code with Class (enum) | `EstadoPedido`, `RolUsuario`, `MetodoPago`. |
-| Replace Nested Conditional with Guard Clauses | Validaciones de `UsuarioService`, `PerfilClienteService` y `PedidoService`. |
-| Remove Setting Method / Encapsulate Field | `Usuario.registrarCliente(...)`, `PerfilCliente.actualizarDatos(...)`. |
-| Constructor Injection | Servicios y controladores reciben sus dependencias por constructor (`private final`). |
-| Replace Magic Literal | URLs, mensajes y configuración en constantes o propiedades (`cors.allowed-origins`, `VITE_API_URL`). |
+## 15. Matriz de trazabilidad y plan de pruebas de caja negra
+El documento [`Docs/Equipo4_ProyectoFinal.pdf`](Docs/Equipo4_ProyectoFinal.pdf) contiene:
+- La **matriz de trazabilidad**, que relaciona cada requisito (RF-01 a RF-32 y RNF-01 a RNF-23) con sus clases, métodos o archivos, casos de prueba y estado.
+- El **plan de pruebas de caja negra**, con casos normales, límite y de error, y para cada uno su precondición, entrada, resultado esperado, resultado obtenido y estado.
 
 ---
 
-## 16. Matriz de trazabilidad y plan de pruebas de caja negra
-El documento [`docs/MATRIZ-TRAZABILIDAD-Y-PLAN-DE-PRUEBAS.md`](docs/MATRIZ-TRAZABILIDAD-Y-PLAN-DE-PRUEBAS.md) contiene:
-- **Matriz de trazabilidad:** cada RF-01…RF-32 y RNF-01…RNF-23 con sus clases, métodos o archivos, casos de prueba y estado (Cumplido / Parcial / No cumplido, con la explicación).
-- **Plan de pruebas de caja negra:** casos normales, límite y de error (`CP-XX`) con precondición, entrada, resultado esperado, resultado obtenido, estado, fecha de ejecución y versión probada.
-
----
-
-## 17. Despliegue en Render
-La aplicación está desplegada en Render con dos servicios:
-
-| Servicio | Tipo | URL |
-| :--- | :--- | :--- |
-| BackEnd | Web Service (Docker, `slam-shoes-backend/Dockerfile`) | <https://slam-shoes-backend.onrender.com> |
-| FrontEnd | Static Site (`npm run build`, carpeta `dist`) | <https://slam-shoes.onrender.com> |
-
-Cada `push` a `main` redespliega el servicio afectado. El procedimiento completo está en [`docs/GUIA-DESPLIEGUE-RENDER.md`](docs/GUIA-DESPLIEGUE-RENDER.md). Los navegadores muestran el candado HTTPS: Render provee el certificado automáticamente (algunos navegadores ocultan el texto `https://` en la barra, pero la conexión es segura).
-
----
-
-## 18. Control de versiones y versión v1.0
+## 16. Control de versiones y versión v1.0
 - Repositorio: <https://github.com/estefaniaesquivel/Slam-Shoes-Web>, rama principal `main`.
-- El trabajo está en Git con commits descriptivos por integrante y por refactor; el historial refleja la participación de cada uno (`git log --oneline`).
-- La versión entregada está marcada con la etiqueta **`v1.0`**. Los cambios posteriores a esa etiqueta no forman parte de la entrega.
+- El historial de commits (`git log --oneline`) refleja el trabajo de cada integrante.
+- La versión entregada está marcada con la etiqueta `v1.0`. Los cambios posteriores a esa etiqueta no forman parte de la entrega.
 
 ---
 
-## 19. Alcance y limitaciones
-- Es un **prototipo escolar**: los pagos y los envíos son simulados y no se procesan datos bancarios.
-- El control de acceso por rol (administrador / cliente) se valida en el FrontEnd; las rutas `/api/admin/**` aún no exigen autenticación en el servidor (mejora futura: Spring Security con tokens).
-- En el plan gratuito de Render el BackEnd se "duerme" tras ~15 minutos sin tráfico: la primera petición posterior puede tardar cerca de un minuto.
-- Los conteos del catálogo distinguen entre tenis mostrados y tenis con existencia; los agotados se indican aparte.
+## 17. Alcance y limitaciones
+- Es un prototipo escolar: los pagos y los envíos son simulados y no se procesan datos bancarios.
+- El control de acceso por rol (administrador y cliente) se valida en el FrontEnd; las rutas `/api/admin/**` no exigen autenticación en el servidor (mejora futura: tokens JWT).
+- En el plan gratuito de Render el BackEnd se suspende tras aproximadamente 15 minutos sin tráfico; la primera petición posterior puede tardar cerca de un minuto.
 
 ---
 
-## 20. Aviso legal
-Slam Shoes es un proyecto académico de estudiantes, sin fines comerciales ni carácter oficial. Se menciona a la Universidad Autónoma de Yucatán únicamente como contexto académico; el sitio no representa a la institución. Las marcas, logotipos, modelos de calzado, nombres de jugadores e imágenes pertenecen a sus respectivos propietarios y se usan solo con fines ilustrativos y educativos, sin afiliación ni respaldo. El texto completo está en la página *Sobre nosotros → Aviso legal* de la aplicación.
+## 18. Aviso legal
+Slam Shoes es un proyecto académico de estudiantes, sin fines comerciales ni carácter oficial. Se menciona a la Universidad Autónoma de Yucatán únicamente como contexto académico; el sitio no representa a la institución. Las marcas, logotipos, modelos de calzado, nombres de jugadores e imágenes pertenecen a sus respectivos propietarios y se usan solo con fines ilustrativos y educativos, sin afiliación ni respaldo.
